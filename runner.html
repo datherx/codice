@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' blob:; worker-src 'self' blob:; style-src 'unsafe-inline';">
+<title>Entorno aislado — DatherX Códice</title>
+</head>
+<body>
+<script type="text/plain" id="harness-python">
+from browser import self as bworker
+import json, sys
+
+DATOS = json.loads(__DATOS__)
+codigo_usuario = str(DATOS.get("codigo", ""))
+pruebas_def = DATOS.get("pruebas", [])
+
+LIMITE_SALIDA = 4000
+
+class Captura:
+    def __init__(self):
+        self.partes = []
+        self.total = 0
+
+    def write(self, texto):
+        s = str(texto)
+        self.total += len(s)
+        if self.total <= LIMITE_SALIDA:
+            self.partes.append(s)
+        elif len("".join(self.partes)) < LIMITE_SALIDA:
+            restante = LIMITE_SALIDA - len("".join(self.partes))
+            if restante > 0:
+                self.partes.append(s[:restante])
+
+    def flush(self):
+        pass
+
+resultado = {
+    "ok": False,
+    "error": None,
+    "tipo_error": None,
+    "linea": None,
+    "pruebas": [],
+    "salida": "",
+    "truncada": False,
+    "version": "",
+}
+
+try:
+    resultado["version"] = sys.version.split()[0]
+except Exception:
+    resultado["version"] = "desconocida"
+
+cap = Captura()
+viejo = sys.stdout
+sys.stdout = cap
+ns = {}
+ejecucion_ok = False
+
+try:
+    codigo_compilado = compile(codigo_usuario, "<codigo>", "exec")
+    exec(codigo_compilado, ns)
+    ejecucion_ok = True
+except SyntaxError as e:
+    linea = getattr(e, "lineno", None)
+    resultado["error"] = "SyntaxError: " + str(getattr(e, "msg", str(e))) + (" (línea " + str(linea) + ")" if linea is not None else "")
+    resultado["tipo_error"] = "sintaxis"
+    resultado["linea"] = linea
+except BaseException as e:
+    resultado["error"] = type(e).__name__ + ": " + str(e)
+    resultado["tipo_error"] = "ejecucion"
+finally:
+    sys.stdout = viejo
+    resultado["salida"] = "".join(cap.partes)
+    resultado["truncada"] = cap.total > LIMITE_SALIDA
+
+if ejecucion_ok:
+    ns["salida"] = resultado["salida"]
+    todas = True
+    if len(pruebas_def) == 0:
+        todas = False
+    for p in pruebas_def:
+        nombre = str(p.get("nombre", "prueba"))
+        codigo_prueba = str(p.get("codigo", ""))
+        item = {"nombre": nombre, "ok": False, "mensaje": ""}
+        cap_prueba = Captura()
+        sys.stdout = cap_prueba
+        try:
+            exec(compile(codigo_prueba, "<prueba>", "exec"), ns)
+            item["ok"] = True
+            item["mensaje"] = "pasó"
+        except AssertionError as e:
+            detalle = str(e).strip()
+            item["mensaje"] = "la condición no se cumplió" + (": " + detalle if detalle else "")
+            todas = False
+        except SyntaxError as e:
+            item["mensaje"] = "error de sintaxis en la prueba: " + str(getattr(e, "msg", str(e)))
+            todas = False
+        except BaseException as e:
+            item["mensaje"] = type(e).__name__ + ": " + str(e)
+            todas = False
+        finally:
+            sys.stdout = viejo
+        salida_prueba = "".join(cap_prueba.partes).strip()
+        if salida_prueba:
+            item["salida"] = salida_prueba[:500]
+        resultado["pruebas"].append(item)
+    resultado["ok"] = bool(todas)
+
+bworker.send(json.dumps(resultado))
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var PROTOCOLO = 1;
+  var LIMITE_PYTHON = 5000;
+  var basePython = new URL('vendor/brython/', location.href).href;
+  var idActual = null;
+  var t0Ejecucion = 0;
+  var worker = null;
+  var urlWorker = null;
+
+  var FUENTE_WORKER = [
+    'var cargado = false;',
+    'self.onmessage = function (ev) {',
+    '  var msg = ev.data;',
+    '  if (!msg || msg.tipo !== "ejecutar") return;',
+    '  try {',
+    '    if (!cargado) {',
+    '      importScripts(msg.base + "brython.min.js", msg.base + "brython_stdlib.js");',
+    '      cargado = true;',
+    '    }',
+    '  } catch (e) {',
+    '    self.postMessage(JSON.stringify({ok:false, error:"No se pudo cargar el runtime Python: " + String(e), tipo_error:"entorno", pruebas:[], salida:""}));',
+    '    return;',
+    '  }',
+    '  try {',
+    '    __BRYTHON__.runPythonSource(msg.python);',
+    '  } catch (e) {',
+    '    self.postMessage(JSON.stringify({ok:false, error:"Error interno del entorno: " + String(e && e.message || e), tipo_error:"entorno", pruebas:[], salida:""}));',
+    '  }',
+    '};'
+  ].join('\n');
+
+  function terminarWorker() {
+    if (worker) {
+      try { worker.terminate(); } catch (e) { /* sin acción */ }
+      worker = null;
+    }
+    if (urlWorker) {
+      try { URL.revokeObjectURL(urlWorker); } catch (e) { /* sin acción */ }
+      urlWorker = null;
+    }
+  }
+
+  function crearWorker() {
+    var blob = new Blob([FUENTE_WORKER], { type: 'text/javascript' });
+    urlWorker = URL.createObjectURL(blob);
+    worker = new Worker(urlWorker);
+    worker.onmessage = function (ev) {
+      if (typeof ev.data === 'string') {
+        var datos;
+        try {
+          datos = JSON.parse(ev.data);
+        } catch (e) {
+          datos = { ok: false, error: 'Respuesta ilegible del entorno aislado.', tipo_error: 'entorno', pruebas: [], salida: '' };
+        }
+        parent.postMessage({
+          tipo: 'resultado',
+          protocolo: PROTOCOLO,
+          id: idActual,
+          datos: datos,
+          ms_worker: Math.round(performance.now() - t0Ejecucion)
+        }, '*');
+      }
+    };
+    worker.onerror = function (e) {
+      parent.postMessage({
+        tipo: 'resultado',
+        protocolo: PROTOCOLO,
+        id: idActual,
+        datos: {
+          ok: false,
+          error: 'El entorno aislado falló: ' + String(e && e.message || 'error'),
+          tipo_error: 'entorno',
+          pruebas: [],
+          salida: ''
+        },
+        ms_worker: Math.round(performance.now() - t0Ejecucion)
+      }, '*');
+      terminarWorker();
+    };
+    return worker;
+  }
+
+  function entero(valor, defecto) {
+    var n = parseInt(valor, 10);
+    return isFinite(n) && n > 0 ? n : defecto;
+  }
+
+  function fuenteParaWorker(msg) {
+    var pruebas = Array.isArray(msg.pruebas) ? msg.pruebas : [];
+    var datos = {
+      codigo: typeof msg.codigo === 'string' ? msg.codigo.slice(0, 40000) : '',
+      pruebas: pruebas.slice(0, 12).map(function (p) {
+        return {
+          nombre: String(p && p.nombre ? p.nombre : 'prueba').slice(0, 200),
+          codigo: String(p && p.codigo ? p.codigo : '').slice(0, LIMITE_PYTHON)
+        };
+      })
+    };
+    var jsonDatos = JSON.stringify(datos);
+    var plantilla = document.getElementById('harness-python').textContent;
+    return plantilla.replace('__DATOS__', JSON.stringify(jsonDatos));
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== parent) return;
+    var msg = ev.data;
+    if (!msg || msg.protocolo !== PROTOCOLO) return;
+
+    if (msg.tipo === 'ejecutar') {
+      terminarWorker();
+      idActual = msg.id;
+      t0Ejecucion = performance.now();
+      var w = crearWorker();
+      w.postMessage({
+        tipo: 'ejecutar',
+        id: msg.id,
+        base: basePython,
+        python: fuenteParaWorker(msg)
+      });
+    } else if (msg.tipo === 'detener') {
+      terminarWorker();
+      parent.postMessage({ tipo: 'detenido', protocolo: PROTOCOLO, id: idActual }, '*');
+      idActual = null;
+    }
+  });
+
+  window.addEventListener('error', function (ev) {
+    if (idActual === null) return;
+    parent.postMessage({
+      tipo: 'resultado',
+      protocolo: PROTOCOLO,
+      id: idActual,
+      datos: {
+        ok: false,
+        error: 'Error del entorno aislado: ' + String(ev.message || 'desconocido'),
+        tipo_error: 'entorno',
+        pruebas: [],
+        salida: ''
+      },
+      ms_worker: Math.round(performance.now() - t0Ejecucion)
+    }, '*');
+  });
+
+  parent.postMessage({ tipo: 'listo', protocolo: PROTOCOLO }, '*');
+})();
+</script>
+</body>
+</html>

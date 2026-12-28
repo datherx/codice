@@ -1,6 +1,6 @@
 # Licencias — DatherX Códice
 
-> **Actualizado:** 2026-12-27 (cierre de Fase 0).
+> **Actualizado:** 2026-12-27 (Fase 0 y MVP local F1).
 
 ## Proyecto
 
@@ -12,9 +12,11 @@ DatherX Códice se publica bajo **GNU General Public License v3.0 o posterior**
 - **Proyecto:** Brython — https://brython.info/ · https://github.com/brython-dev/brython
 - **Versión vendorizada:** 3.15.1, tomada del paquete npm `brython@3.15.1`.
 - **Licencia:** **BSD 3-Clause** («New BSD License»). Texto completo en
-  [`../prototipo/fase-0/vendor/brython/LICENCE.txt`](../prototipo/fase-0/vendor/brython/LICENCE.txt).
-- **Archivos incluidos:** `brython.min.js` y `brython_stdlib.js` (sin
-  modificar), más el texto de licencia.
+  [`../vendor/brython/LICENCE.txt`](../vendor/brython/LICENCE.txt) (copia idéntica
+  a la del prototipo de Fase 0).
+- **Archivos incluidos:** `vendor/brython/brython.min.js` y
+  `vendor/brython/brython_stdlib.js` (sin modificar), más su `LICENCE.txt`. El
+  prototipo de Fase 0 conserva su propia copia en `prototipo/fase-0/vendor/`.
 - **Atribución:** Copyright (c) 2012-2026, Pierre Quentel y colaboradores de
   Brython. Se conserva el aviso de copyright y la licencia en la carpeta de
   vendor. BSD-3-Clause es compatible con GPL-3.0-or-later.
@@ -44,12 +46,16 @@ cubre lo necesario para el Nivel 1 de Códice · Informática.
   Pyodide ya cubrían el requisito de comparar dos caminos y Skulpt no ofrecía
   una ventaja clara para el aislamiento y el límite de tiempo del plan.
 
-## Contenido previsto para el MVP (F1)
+## Contenido y activos del MVP (F1) — incluidos
 
-Cuando exista el shell del MVP:
-
-- **Tipografías:** Space Grotesk e Inter, **SIL Open Font License 1.1** (`OFL-1.1`),
-  con sus archivos `OFL-*.txt` junto a las fuentes locales.
-- **Isotipo DatherX:** SVG propio del ecosistema (GPL-3.0-or-later).
-- **Código propio** (HTML, CSS, JS, ejercicios y scripts): GPL-3.0-or-later.
-- Sin otras dependencias de terceros en tiempo de ejecución.
+- **Tipografías:** Space Grotesk (Light, Regular, Medium, Bold) e Inter (Regular,
+  SemiBold), **SIL Open Font License 1.1** (`OFL-1.1`), en `assets/fuentes/`
+  junto a sus textos de licencia `OFL-SpaceGrotesk.txt` y `OFL-Inter.txt`.
+- **Isotipo DatherX:** `assets/isotipo.svg`, SVG propio del ecosistema
+  (GPL-3.0-or-later).
+- **Código propio** (HTML, CSS, JS de `js/`, ejercicios de `contenido/`, pruebas
+  de `pruebas/` y scripts): GPL-3.0-or-later.
+- **Runtime:** Brython 3.15.1 en `vendor/brython/` (BSD-3-Clause, ver arriba).
+- **Sin otras dependencias de terceros** en tiempo de ejecución ni en las
+  pruebas (solo `firefox`, `node`, `python3` estándar y `tidy`/geckodriver para
+  las comprobaciones opcionales).

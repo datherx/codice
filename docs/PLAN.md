@@ -1,6 +1,6 @@
 # Plan del MVP — DatherX Códice · Informática
 
-> **Fecha:** 2026-12-25 · **Estado:** Fase 0 cerrada (2026-12-27); F1 pendiente. Sin repo remoto ni publicación.
+> **Fecha:** 2026-12-25 · **Estado:** Fase 0 cerrada (2026-12-27); **F1 cerrada — MVP local (2026-12-27)**. Sin repo remoto ni publicación.
 > **Nombre cerrado:** DatherX Códice. El primer módulo se llama **Códice · Informática**; los siguientes serán módulos de otras disciplinas sobre el mismo motor.
 > **Runtime decidido (F0):** Brython 3.15.1 (BSD-3-Clause) en Web Worker dentro de iframe aislado; ver [`FASE-0.md`](FASE-0.md) y [`LICENCIAS.md`](LICENCIAS.md).
 
@@ -182,7 +182,7 @@ Ejecución de código del usuario:
 | Fase | Qué se hace | Gate de salida |
 |---|---|---|
 | **F0 · Spike de runtime** | Probar candidatos Python offline en Firefox; medir peso, arranque, `file://`, licencia, aislamiento | **Hecha (2026-12-27):** ADR en [`docs/FASE-0.md`](FASE-0.md), licencia en [`docs/LICENCIAS.md`](LICENCIAS.md), Brython 3.15.1 en Worker + prototipo aislado probado en `prototipo/fase-0/` y `pruebas/fase-0/verifica.py` |
-| **F1 · MVP local** | Shell estático, motor, banco de 16 ejercicios, editor, pistas, pruebas, guardado/exportación, accesibilidad | Criterios de aceptación de la sección 7 en verde; revisión visual; 0 peticiones externas |
+| **F1 · MVP local** | Shell estático, motor, banco de 16 ejercicios, editor, pistas, pruebas, guardado/exportación, accesibilidad | **Hecha (2026-12-27):** criterios de la sección 7 en verde; suite Node 31/31, navegador 16/16, contraste 0 fallos AA, capturas revisadas y 0 peticiones externas; ver [`ARQUITECTURA.md`](ARQUITECTURA.md) y [`PRUEBAS.md`](PRUEBAS.md) |
 | **F2 · Publicación** | Repo `datherx/codice`, GitHub Pages `https://datherx.github.io/codice/`, README y docs; verificación en vivo por SHA-256 | **Autorización expresa del usuario** + workflow en verde + hashes en vivo idénticos |
 | **F3 · Ampliación Informática** | Más ejercicios del Nivel 1, Nivel 2, simuladores de terminal/Git, soluciones descargables; enlace desde fichas de Academia | Revisión por persona competente y prueba con estudiantes antes de declarar cobertura |
 | **F4 · Segundo módulo** | Módulo de Matemáticas o Física sobre el mismo núcleo; validar tipos nuevos | La interfaz y el guardado no se reescriben; pruebas de regresión pasan |
@@ -190,16 +190,16 @@ Ejecución de código del usuario:
 
 ## 7. Criterios de aceptación del MVP (F1)
 
-- [ ] **Contenido:** 16 ejercicios válidos contra esquema; cada uno ligado a una ficha existente del Nivel 1; 12 de código y 4 de concepto.
-- [ ] **Corrección:** las soluciones de referencia de `pruebas/soluciones/` pasan 100 %; al menos una solución incorrecta por ejercicio falla con mensaje claro.
-- [ ] **Aislamiento:** el código del usuario no puede leer el DOM padre, `localStorage`, cookies ni hacer red; bucle infinito se corta por tiempo.
-- [ ] **Privacidad:** 0 peticiones externas en la carga y uso normal (comprobado en Firefox); sin cookies, sin analítica, sin `eval` fuera del iframe.
-- [ ] **Guardado:** sobrevive recarga; exportar/importar funciona; se rechazan 8+ casos inválidos (corrupto, versión, tamaño, campos, tipos); borrar avance pide confirmación.
-- [ ] **Accesibilidad:** navegación completa con teclado, foco visible, contraste AA medido, `aria-live` en resultados, 320 px sin desborde horizontal, respeta movimiento reducido.
-- [ ] **Pruebas:** suite Node (esquema, almacenamiento, banco, banco de ejercicios) y suite de navegador en Firefox real (cargar, resolver, fallar, pistas, guardar, exportar/importar, teclado, móvil, offline) en verde, sin errores de consola.
-- [ ] **Rendimiento:** carga y ejecución aceptables en el equipo y en QEMU con 2 GB si se apunta a OS 0.5; medir tiempo de arranque del runtime.
-- [ ] **Documentación:** README, `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `docs/LICENCIAS.md` (runtime, fuentes OFL, GPL-3.0-or-later) y créditos.
-- [ ] **Sin publicación** hasta autorización expresa.
+- [x] **Contenido:** 16 ejercicios válidos contra esquema; cada uno ligado a una ficha existente del Nivel 1; 12 de código y 4 de concepto.
+- [x] **Corrección:** las soluciones de referencia de `pruebas/soluciones/` pasan 100 %; al menos una solución incorrecta por ejercicio falla con mensaje claro.
+- [x] **Aislamiento:** el código del usuario no puede leer el DOM padre, `localStorage`, cookies ni hacer red; bucle infinito se corta por tiempo.
+- [x] **Privacidad:** 0 peticiones externas en la carga y uso normal (comprobado en Firefox); sin cookies, sin analítica, sin `eval` fuera del iframe.
+- [x] **Guardado:** sobrevive recarga; exportar/importar funciona; se rechazan 8+ casos inválidos (corrupto, versión, tamaño, campos, tipos); borrar avance pide confirmación.
+- [x] **Accesibilidad:** navegación completa con teclado, foco visible, contraste AA medido, `aria-live` en resultados, 320 px sin desborde horizontal, respeta movimiento reducido.
+- [x] **Pruebas:** suite Node (esquema, almacenamiento, banco, banco de ejercicios) y suite de navegador en Firefox real (cargar, resolver, fallar, pistas, guardar, exportar/importar, teclado, móvil, offline) en verde, sin errores de consola.
+- [x] **Rendimiento:** carga y ejecución aceptables en el equipo y en QEMU con 2 GB si se apunta a OS 0.5; medir tiempo de arranque del runtime. *(Medido en el host: ejecución típica 0.4–0.9 s, timeout a los ~5 s; QEMU con 2 GB y WebKitGTK quedan para F5, como marca el plan.)*
+- [x] **Documentación:** README, `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `docs/LICENCIAS.md` (runtime, fuentes OFL, GPL-3.0-or-later) y créditos.
+- [x] **Sin publicación** hasta autorización expresa.
 
 ## 8. Riesgos y mitigaciones
 
@@ -216,12 +216,13 @@ Ejecución de código del usuario:
 ## 9. Decisiones abiertas
 
 1. Runtime de Python: **resuelto en F0 (2026-12-27)** — Brython 3.15.1 (BSD-3-Clause) en Web Worker dentro de iframe aislado; ver `docs/FASE-0.md`.
-2. Repositorio público `datherx/codice` y URL de Pages (se confirma antes de F2; nada de push sin autorización).
+2. Repositorio público `datherx/codice` y URL de Pages (se confirma antes de F2; nada de push sin autorización). La propuesta sigue siendo repo independiente y URL `https://datherx.github.io/codice/`.
 3. Nombre del segundo módulo y disciplina (F4).
-4. Si `datherx/codice` será repo independiente como `monarca` (propuesta: sí).
-5. Si el editor del MVP será `textarea` con números de línea y atajos propios (propuesta: sí, sin CodeMirror ni dependencias).
+4. **Resuelto en F1 (2026-12-27):** repo git local e independiente en `~/Proyectos/datherx/codice` (como `monarca`); sin remoto todavía. Confirmar nombre `datherx/codice` al autorizar F2.
+5. **Resuelto en F1 (2026-12-27):** editor `textarea` con números de línea, `wrap="off"`, `maxlength=20000` y atajos propios (`Ctrl+Enter` para probar), sin CodeMirror ni dependencias.
 
 ## 10. Registro
 
 - **2026-12-25:** se crea el plan inicial en `~/Proyectos/datherx/codice/` y la nota de bóveda `~/Obsidian/Referencias/DatherX Códice.md`. Sin código, sin repo remoto y sin publicación.
 - **2026-12-27:** **Fase 0 cerrada.** Se compararon Brython 3.15.1 y Pyodide 314.0.8 en Firefox 162 real (peso, arranque, HTTP con/sin CORS, `file://`, sandbox, CSP, errores y licencias). Se elige Brython 3.15.1 vendorizado (BSD-3-Clause) dentro de un Web Worker en iframe con `sandbox="allow-scripts"`; un bucle infinito se corta por tiempo sin congelar al padre (probado a los 2.8 s con límite de 2.5 s). Prototipo en `prototipo/fase-0/`, prueba `pruebas/fase-0/verifica.py` en verde, `serve.sh`, `docs/FASE-0.md`, `docs/LICENCIAS.md` y `LICENSE` GPL-3.0-or-later. `file://` dentro del sandbox queda descartado como camino principal (requiere inline de 6.1 MB); se usa HTTP local y se documenta. Sin push, sin repo remoto y sin publicación; Academia, OS 0.5 y staging de ISO intactos.
+- **2026-12-27:** **F1 cerrada (MVP local).** Se implementó el shell estático (`index.html`, `runner.html`, `css/codice.css`), los módulos `nucleo`, `banco`, `almacenamiento`, `runtime`, `interfaz` y `app`, los 16 ejercicios de Informática Nivel 1 (`contenido/informatica/nivel-1.js`), Brython vendorizado en `vendor/brython/`, fuentes OFL e isotipo. Se corrigió el puente `postMessage` del runtime (listener en `window` en vez de `document`) y `data-vista` de la vista «Ejercicio no encontrado». Pruebas: Node **31/31**, navegador Firefox **16/16** (42.5 s, 0 errores de consola, 0 peticiones externas, 320 px real en marco), contraste AA real **720 textos / mínimo 6.47:1 / 0 fallos**, `tidy -qe index.html` sin errores y `node --check` OK. Documentación: `README.md`, `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `docs/LICENCIAS.md` actualizada. Sin commit remoto, sin push, sin publicación; Academia, OS 0.5, `os/`, `distro/` y staging de ISO intactos.
