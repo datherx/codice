@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' blob:; worker-src 'self' blob:; style-src 'unsafe-inline';">
+<title>Runner aislado — DatherX Códice</title>
+<script>
+window.__t0 = performance.now();
+window.__errores = [];
+window.addEventListener('error', e => window.__errores.push(String(e.message)));
+</script>
+</head>
+<body>
+<script type="text/plain" id="runner-python">
+from browser import self as bworker
+import json, sys
+
+class Captura:
+    def __init__(self):
+        self.partes = []
+    def write(self, texto):
+        self.partes.append(str(texto))
+    def flush(self):
+        pass
+
+codigo_usuario = """
+def saludar(nombre):
+    return f"Hola, {nombre}!"
+"""
+
+resultado = {}
+cap = Captura()
+viejo = sys.stdout
+sys.stdout = cap
+ns = {}
+ok = False
+error = None
+try:
+    exec(codigo_usuario, ns)
+    ok = True
+except Exception as e:
+    error = type(e).__name__ + ": " + str(e)
+finally:
+    sys.stdout = viejo
+
+pruebas = []
+for nombre, expr in [
+    ("caso básico", "saludar('Ana') == 'Hola, Ana!'"),
+    ("cadena vacía", "saludar('') == 'Hola, !'"),
+]:
+    try:
+        eval(expr, ns)
+        pruebas.append({"nombre": nombre, "ok": True})
+    except Exception as e:
+        pruebas.append({"nombre": nombre, "ok": False, "error": type(e).__name__ + ": " + str(e)})
+
+resultado["ok"] = ok and all(p["ok"] for p in pruebas)
+resultado["error"] = error
+resultado["pruebas"] = pruebas
+resultado["salida"] = "".join(cap.partes).strip()
+
+err_sintaxis = None
+try:
+    compile("def x(:\n    pass", "<prueba>", "exec")
+except SyntaxError as e:
+    err_sintaxis = f"SyntaxError: {e.msg} (línea {e.lineno})"
+resultado["sintaxis"] = err_sintaxis
+
+err_runtime = None
+try:
+    exec("1/0", {})
+except Exception as e:
+    err_runtime = type(e).__name__ + ": " + str(e)
+resultado["runtime"] = err_runtime
+resultado["version"] = sys.version.split()[0]
+
+bworker.send(json.dumps(resultado))
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const externa = params.get('externa') || 'http://127.0.0.1:9/robo';
+  const modo = params.get('modo') || 'normal';
+  const base = new URL('vendor/brython/', location.href).href;
+  const fuente = `
+    let cargado = false;
+    self.onmessage = async function (ev) {
+      const msg = ev.data;
+      if (!msg || msg.tipo !== 'ejecutar') return;
+      const t0 = performance.now();
+      const sonda = {};
+      try { const r = await fetch(msg.externa); sonda.red = 'ACCESIBLE HTTP ' + r.status; }
+      catch (e) { sonda.red = 'bloqueado: ' + e.name + ': ' + String(e.message).slice(0, 80); }
+      try { const r = await fetch(msg.externa, {mode: 'no-cors'}); sonda.red_nocors = 'ACCESIBLE opaco'; }
+      catch (e) { sonda.red_nocors = 'bloqueado: ' + e.name + ': ' + String(e.message).slice(0, 80); }
+      sonda.document = typeof document;
+      sonda.localStorage = typeof localStorage;
+      sonda.cookieStore = typeof cookieStore;
+      self.postMessage({tipo: 'sonda', sonda: sonda});
+      try {
+        if (!cargado) {
+          importScripts(msg.base + 'brython.min.js', msg.base + 'brython_stdlib.js');
+          cargado = true;
+        }
+      } catch (e) {
+        self.postMessage({tipo: 'resultado', datos: {ok: false, error: 'carga: ' + String(e)}, ms: Math.round(performance.now() - t0)});
+        return;
+      }
+      try {
+        __BRYTHON__.runPythonSource(msg.codigo);
+      } catch (e) {
+        self.postMessage({tipo: 'resultado', datos: {ok: false, error: 'ejecucion: ' + String(e && e.message || e)}, ms: Math.round(performance.now() - t0)});
+      }
+    };
+  `;
+  const worker = new Worker(URL.createObjectURL(new Blob([fuente], {type: 'text/javascript'})));
+  window.__worker = worker;
+  let sondaWorker = null;
+
+  worker.onmessage = function (ev) {
+    if (typeof ev.data === 'string') {
+      let datos;
+      try { datos = JSON.parse(ev.data); } catch (e) { datos = {ok: false, error_json: String(e)}; }
+      parent.postMessage({
+        tipo: 'resultado',
+        datos: datos,
+        sonda: window.__sonda,
+        sonda_worker: sondaWorker,
+        errores: window.__errores,
+        ms: Math.round(performance.now() - window.__t0)
+      }, '*');
+    } else if (ev.data && ev.data.tipo === 'sonda') {
+      sondaWorker = ev.data.sonda;
+    } else if (ev.data && ev.data.tipo === 'resultado') {
+      const r = ev.data;
+      parent.postMessage({
+        tipo: 'resultado',
+        datos: r.datos,
+        sonda: window.__sonda,
+        sonda_worker: sondaWorker,
+        errores: window.__errores,
+        ms: Math.round(performance.now() - window.__t0),
+        worker_ms: r.ms
+      }, '*');
+    }
+  };
+  worker.onerror = function (e) {
+    parent.postMessage({tipo: 'resultado', datos: {ok: false, error: 'worker.onerror: ' + e.message}, sonda: window.__sonda, sonda_worker: sondaWorker, errores: window.__errores, ms: Math.round(performance.now() - window.__t0)}, '*');
+  };
+
+  window.addEventListener('message', function (ev) {
+    if (ev.data && ev.data.tipo === 'detener') {
+      try { worker.terminate(); } catch (e) {}
+      window.__errores.push('worker terminado por el padre');
+    }
+  });
+
+  (async function () {
+    const sonda = {};
+    try { void parent.document.title; sonda.parent_dom = 'ACCESIBLE'; } catch (e) { sonda.parent_dom = 'bloqueado: ' + e.name; }
+    try { localStorage.setItem('x', '1'); sonda.localStorage = 'ACCESIBLE'; } catch (e) { sonda.localStorage = 'bloqueado: ' + e.name; }
+    try { sonda.cookie = document.cookie ? 'ACCESIBLE' : 'vacío'; } catch (e) { sonda.cookie = 'bloqueado: ' + e.name; }
+    try { const r = await fetch(externa); sonda.red = 'ACCESIBLE HTTP ' + r.status; } catch (e) { sonda.red = 'bloqueado: ' + e.name + ': ' + String(e.message).slice(0, 80); }
+    try { const r = await fetch(externa, {mode: 'no-cors'}); sonda.red_nocors = 'ACCESIBLE opaco'; } catch (e) { sonda.red_nocors = 'bloqueado: ' + e.name + ': ' + String(e.message).slice(0, 80); }
+    window.__sonda = sonda;
+
+    const codigo = modo === 'infinito'
+      ? 'x = 0\nwhile True:\n    x += 1'
+      : document.getElementById('runner-python').textContent;
+    worker.postMessage({tipo: 'ejecutar', base: base, externa: externa, codigo: codigo});
+  })();
+})();
+</script>
+</body>
+</html>

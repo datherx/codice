@@ -2,7 +2,7 @@
 
 **Práctica interactiva offline para DatherX Academia.** Un mismo motor de ejercicios con módulos por disciplina; el primero es **Códice · Informática**, conectado a las fichas de Informática de Academia.
 
-**Estado (25-12-2026):** en **planeación**. El MVP está definido en [`docs/PLAN.md`](docs/PLAN.md); todavía no hay código, repositorio remoto ni publicación.
+**Estado (27-12-2026):** **Fase 0 cerrada.** Runtime elegido: **Brython 3.15.1** (BSD-3-Clause) en un Web Worker dentro de un `iframe` aislado. Hay un prototipo local mínimo en [`prototipo/fase-0/`](prototipo/fase-0/) con prueba automática en Firefox. El MVP (Fase 1) todavía no existe; **sin repositorio remoto ni publicación**.
 
 ## Principios
 
@@ -13,11 +13,29 @@
 - **Mismo ecosistema visual:** ónix `#0B0B0C`, oro `#C9A227`, hueso `#F2F0EB`, Space Grotesk e Inter locales (SIL OFL 1.1).
 - **Software libre:** GPL-3.0-or-later.
 
-## Qué contiene este plan
+## Documentación
 
 - [`docs/PLAN.md`](docs/PLAN.md): objetivo, alcance del MVP de Códice · Informática, arquitectura, hitos, gates, riesgos y criterios de aceptación.
+- [`docs/FASE-0.md`](docs/FASE-0.md): ADR del runtime (Brython frente a Pyodide), mediciones del spike y decisión.
+- [`docs/LICENCIAS.md`](docs/LICENCIAS.md): GPL-3.0-or-later, Brython BSD-3-Clause y alternativas evaluadas.
+- [`prototipo/fase-0/`](prototipo/fase-0/): ejercicio de ejemplo aislado con Brython + Worker; explicación en su README.
 - La nota de bóveda vive en `~/Obsidian/Referencias/DatherX Códice.md`.
+
+## Probar el prototipo de Fase 0
+
+El sandbox necesita HTTP local (abrir con `file://` no carga el runtime aislado):
+
+```sh
+./serve.sh 8000
+# abrir http://127.0.0.1:8000/prototipo/fase-0/
+```
+
+Prueba automática en Firefox real (requiere `geckodriver`):
+
+```sh
+GECKODRIVER=/ruta/a/geckodriver python3 pruebas/fase-0/verifica.py
+```
 
 ## Próximo paso
 
-Ejecutar la **Fase 0**: prueba técnica del runtime de Python offline en navegador (comparar candidatos, medir tamaño/RAM/rendimiento, verificar licencia) y decidir antes de escribir ejercicios. Nada se publica sin autorización del usuario.
+Ejecutar la **Fase 1**: shell estático, motor de ejercicios, banco de 16 ejercicios de Informática Nivel 1, editor, pistas, pruebas, guardado/exportación y accesibilidad. Nada se publica sin autorización expresa del usuario.

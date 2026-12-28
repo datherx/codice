@@ -1,7 +1,8 @@
 # Plan del MVP — DatherX Códice · Informática
 
-> **Fecha:** 2026-12-25 · **Estado:** planeación, sin código ni publicación.
+> **Fecha:** 2026-12-25 · **Estado:** Fase 0 cerrada (2026-12-27); F1 pendiente. Sin repo remoto ni publicación.
 > **Nombre cerrado:** DatherX Códice. El primer módulo se llama **Códice · Informática**; los siguientes serán módulos de otras disciplinas sobre el mismo motor.
+> **Runtime decidido (F0):** Brython 3.15.1 (BSD-3-Clause) en Web Worker dentro de iframe aislado; ver [`FASE-0.md`](FASE-0.md) y [`LICENCIAS.md`](LICENCIAS.md).
 
 ## 1. Resumen
 
@@ -142,9 +143,9 @@ Para añadir Matemáticas o Física después solo se crea `contenido/<disciplina
 
 Ejecución de código del usuario:
 
-- **Iframe aislado** con `sandbox="allow-scripts"` y `srcdoc` (o archivo local del vendor), sin `allow-same-origin`; comunicación solo por `postMessage` con protocolo versionado.
-- **Sin red:** CSP restrictiva y comprobación de que no salen peticiones; sin acceso a `localStorage`, cookies, DOM padre ni ventanas nuevas.
-- **Límite de tiempo** por ejecución (p. ej. 5 s) y corte del iframe si se excede; sin bucles infinitos que congelen la interfaz.
+- **Iframe aislado** con `sandbox="allow-scripts"` y `srcdoc` (o archivo local del vendor), sin `allow-same-origin`; comunicación solo por `postMessage` con protocolo versionado. El código del usuario corre en un **Web Worker** dentro del iframe (Brython por `importScripts`) para que un bucle infinito no congele la página padre.
+- **Sin red:** CSP restrictiva (`default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' blob:; worker-src 'self' blob:; style-src 'unsafe-inline';`) y comprobación de que no salen peticiones; sin acceso a `localStorage`, cookies, DOM padre ni ventanas nuevas.
+- **Límite de tiempo** por ejecución (5 s por defecto): el padre envía `detener`, el iframe llama a `worker.terminate()` y se retira el marco si hace falta; verificado con bucle infinito en F0.
 - **Salida controlada:** stdout/stderr capturados, truncados y mostrados como texto; nunca `innerHTML` con contenido del usuario.
 - **Pruebas:** cada prueba se ejecuta con nombre propio y se reporta pasa/falla + mensaje; los errores de sintaxis se muestran con línea si el runtime lo permite.
 
@@ -180,7 +181,7 @@ Ejecución de código del usuario:
 
 | Fase | Qué se hace | Gate de salida |
 |---|---|---|
-| **F0 · Spike de runtime** | Probar candidatos Python offline en Firefox; medir peso, arranque, `file://`, licencia, aislamiento | ADR corto en `docs/LICENCIAS.md`/`PLAN.md` con runtime elegido y ejemplo aislado funcionando |
+| **F0 · Spike de runtime** | Probar candidatos Python offline en Firefox; medir peso, arranque, `file://`, licencia, aislamiento | **Hecha (2026-12-27):** ADR en [`docs/FASE-0.md`](FASE-0.md), licencia en [`docs/LICENCIAS.md`](LICENCIAS.md), Brython 3.15.1 en Worker + prototipo aislado probado en `prototipo/fase-0/` y `pruebas/fase-0/verifica.py` |
 | **F1 · MVP local** | Shell estático, motor, banco de 16 ejercicios, editor, pistas, pruebas, guardado/exportación, accesibilidad | Criterios de aceptación de la sección 7 en verde; revisión visual; 0 peticiones externas |
 | **F2 · Publicación** | Repo `datherx/codice`, GitHub Pages `https://datherx.github.io/codice/`, README y docs; verificación en vivo por SHA-256 | **Autorización expresa del usuario** + workflow en verde + hashes en vivo idénticos |
 | **F3 · Ampliación Informática** | Más ejercicios del Nivel 1, Nivel 2, simuladores de terminal/Git, soluciones descargables; enlace desde fichas de Academia | Revisión por persona competente y prueba con estudiantes antes de declarar cobertura |
@@ -214,7 +215,7 @@ Ejecución de código del usuario:
 
 ## 9. Decisiones abiertas
 
-1. Runtime de Python (se decide en F0).
+1. Runtime de Python: **resuelto en F0 (2026-12-27)** — Brython 3.15.1 (BSD-3-Clause) en Web Worker dentro de iframe aislado; ver `docs/FASE-0.md`.
 2. Repositorio público `datherx/codice` y URL de Pages (se confirma antes de F2; nada de push sin autorización).
 3. Nombre del segundo módulo y disciplina (F4).
 4. Si `datherx/codice` será repo independiente como `monarca` (propuesta: sí).
@@ -223,3 +224,4 @@ Ejecución de código del usuario:
 ## 10. Registro
 
 - **2026-12-25:** se crea el plan inicial en `~/Proyectos/datherx/codice/` y la nota de bóveda `~/Obsidian/Referencias/DatherX Códice.md`. Sin código, sin repo remoto y sin publicación.
+- **2026-12-27:** **Fase 0 cerrada.** Se compararon Brython 3.15.1 y Pyodide 314.0.8 en Firefox 162 real (peso, arranque, HTTP con/sin CORS, `file://`, sandbox, CSP, errores y licencias). Se elige Brython 3.15.1 vendorizado (BSD-3-Clause) dentro de un Web Worker en iframe con `sandbox="allow-scripts"`; un bucle infinito se corta por tiempo sin congelar al padre (probado a los 2.8 s con límite de 2.5 s). Prototipo en `prototipo/fase-0/`, prueba `pruebas/fase-0/verifica.py` en verde, `serve.sh`, `docs/FASE-0.md`, `docs/LICENCIAS.md` y `LICENSE` GPL-3.0-or-later. `file://` dentro del sandbox queda descartado como camino principal (requiere inline de 6.1 MB); se usa HTTP local y se documenta. Sin push, sin repo remoto y sin publicación; Academia, OS 0.5 y staging de ISO intactos.

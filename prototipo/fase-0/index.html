@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo Fase 0 — DatherX Códice</title>
+<style>
+  :root { color-scheme: dark; --onix: #0B0B0C; --oro: #C9A227; --hueso: #F2F0EB; --panel: #141417; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--onix); color: var(--hueso); padding: 24px; }
+  h1 { color: var(--oro); font-size: 22px; margin-top: 0; }
+  p { max-width: 70ch; line-height: 1.5; }
+  iframe { width: 100%; max-width: 720px; height: 120px; border: 1px solid #333; background: var(--panel); }
+  pre { background: var(--panel); border: 1px solid #333; border-radius: 8px; padding: 12px; overflow: auto; max-width: 720px; }
+  .nota { color: #92929B; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Prototipo aislado · Fase 0</h1>
+<p>Ejercicio de ejemplo de Códice · Informática ejecutado con Brython dentro de un
+<code>iframe</code> con <code>sandbox="allow-scripts"</code>, CSP sin conexiones externas y un
+<strong>Web Worker</strong> que se puede detener si el código entra en un bucle infinito.
+La página padre solo recibe el resultado por <code>postMessage</code>.</p>
+<iframe id="marco" sandbox="allow-scripts" title="Entorno aislado de ejecución"></iframe>
+<p id="estado" aria-live="polite" class="nota">Cargando runtime local…</p>
+<pre id="salida" aria-label="Resultado del ejercicio">(esperando)</pre>
+<script>
+const marco = document.getElementById('marco');
+const estado = document.getElementById('estado');
+const salida = document.getElementById('salida');
+const params = new URLSearchParams(location.search);
+const limiteMs = Math.max(1000, parseInt(params.get('timeout') || '5000', 10) || 5000);
+const t0 = performance.now();
+let terminado = false;
+
+window.__resultado = null;
+window.__mensajes = [];
+
+function recibir(datos) {
+  terminado = true;
+  window.__resultado = Object.assign({ desde_padre_ms: Math.round(performance.now() - t0) }, datos);
+  estado.textContent = datos.datos && datos.datos.ok
+    ? 'Ejercicio resuelto en entorno aislado'
+    : 'El ejercicio reportó un error';
+  salida.textContent = JSON.stringify(window.__resultado, null, 2);
+}
+
+window.addEventListener('message', function (e) {
+  if (e.source !== marco.contentWindow) return;
+  window.__mensajes.push(e.data);
+  if (e.data && e.data.tipo === 'resultado') recibir(e.data);
+});
+
+setTimeout(function () {
+  if (terminado) return;
+  try { marco.contentWindow.postMessage({ tipo: 'detener' }, '*'); } catch (e) {}
+  setTimeout(function () {
+    if (terminado) return;
+    terminado = true;
+    marco.remove();
+    estado.textContent = 'Tiempo de espera agotado: se detuvo el worker y se retiró el marco aislado';
+    window.__resultado = {
+      timeout: true,
+      padre_quitó_marco: true,
+      desde_padre_ms: Math.round(performance.now() - t0),
+      mensajes: window.__mensajes
+    };
+    salida.textContent = JSON.stringify(window.__resultado, null, 2);
+  }, 300);
+}, limiteMs);
+
+marco.src = 'runner.html' + location.search;
+</script>
+</body>
+</html>
