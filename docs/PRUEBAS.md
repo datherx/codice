@@ -179,7 +179,18 @@ con texto ónix superan 7:1).
 | `GECKODRIVER=… python3 pruebas/fase-0/verifica.py` | OK (regresión F0) |
 | Capturas 1440 / 500 / 320 | revisadas, sin desbordes ni recortes |
 
-## 6. Mantenimiento
+## 6. Evidencia de publicación F2 (2026-12-27)
+
+| Comprobación | Resultado |
+|---|---|
+| Repo público | `https://github.com/datherx/codice`, rama `main`, commit inicial de F2 `07c5aa1` |
+| GitHub Pages | legacy desde `main` en `/`, `.nojekyll`, HTTPS forzado, estado `built` (run `52215455127`) |
+| URL publicada | `https://datherx.github.io/codice/` · HTTP/2 200 · `content-type: text/html; charset=utf-8` |
+| Workflow `pruebas` (run `52215450641`) | `estaticas` OK (Node 31/31, sintaxis JS/Python, `tidy -qe`) y `navegador` OK (Firefox oficial, 16/16 y contraste AA) |
+| Hashes en vivo | 18/18 archivos comparados (shell, CSS, JS, contenido, Brython, fuentes, isotipo, docs) con HTTP 200 y SHA-256 idénticos al local |
+| App publicada (Firefox 162 real vía Marionette) | título correcto, 16 ejercicios, `inf-n1-001` resuelto `ok`, `inf-n1-006` ejecutado con Brython `ok` (2/2 pruebas), avance guardado en `localStorage`, 0 peticiones externas, sin cookies |
+
+## 7. Mantenimiento
 
 - **Añadir o cambiar ejercicios:** edita
   `contenido/informatica/nivel-1.js`, agrega su entrada `{ correcta, incorrecta }`
