@@ -2,7 +2,7 @@
 
 **Práctica interactiva offline para DatherX Academia.** Un mismo motor de ejercicios con módulos por disciplina; el primero es **Códice · Informática · Nivel 1**, conectado a las seis fichas de Informática Nivel 1 de Academia.
 
-**Estado (27-12-2026):** **F1 cerrada — MVP local.** 16 ejercicios (`inf-n1-001` … `inf-n1-016`: 12 de código Python y 4 de concepto), ejecución aislada con Brython 3.15.1, guardado local con exportar/importar y pruebas en verde. **Sin repositorio remoto ni publicación** (F2 requiere autorización expresa del usuario).
+**Estado (27-12-2026):** **F2 cerrada — publicada en GitHub Pages.** App en vivo: <https://datherx.github.io/codice/> · repositorio público: <https://github.com/datherx/codice>. 16 ejercicios (`inf-n1-001` … `inf-n1-016`: 12 de código Python y 4 de concepto), ejecución aislada con Brython 3.15.1, guardado local con exportar/importar, CI en GitHub Actions y pruebas en verde.
 
 ## Principios
 
@@ -15,7 +15,9 @@
 
 ## Probar la app
 
-El sandbox necesita HTTP local (abrir con `file://` no carga el runtime dentro del `iframe`):
+App publicada: <https://datherx.github.io/codice/> (se sirve por HTTPS desde GitHub Pages; no requiere instalar nada).
+
+Para desarrollo local, el sandbox necesita HTTP local (abrir con `file://` no carga el runtime dentro del `iframe`):
 
 ```sh
 ./serve.sh 8000
@@ -36,7 +38,7 @@ tidy -qe index.html                                 # 0 errores
 GECKODRIVER=/tmp/opencode/codice-f0/geckodriver python3 pruebas/fase-0/verifica.py   # regresión de F0
 ```
 
-La suite de navegador solo requiere `firefox`, `node` y `python3` (biblioteca estándar); no usa geckodriver. Opciones: `--lista`, `--solo <texto>`, `--capturas <carpeta>`. Detalle de alcance, resultados y mantenimiento en [`docs/PRUEBAS.md`](docs/PRUEBAS.md).
+La suite de navegador solo requiere `firefox`, `node` y `python3` (biblioteca estándar); no usa geckodriver. Opciones: `--lista`, `--solo <texto>`, `--capturas <carpeta>`. En cada push a `main`, `.github/workflows/ci.yml` corre las pruebas estáticas, la suite de navegador con Firefox oficial y el contraste WCAG AA. Detalle de alcance, resultados y mantenimiento en [`docs/PRUEBAS.md`](docs/PRUEBAS.md).
 
 ## Estructura
 
@@ -44,6 +46,8 @@ La suite de navegador solo requiere `firefox`, `node` y `python3` (biblioteca es
 codice/
 ├── index.html                 shell de la app (CSP estricta, sin inline)
 ├── runner.html                iframe aislado de ejecución (Brython + Web Worker)
+├── .nojekyll                  evita el procesamiento Jekyll en GitHub Pages
+├── .github/workflows/ci.yml   CI: pruebas estáticas, navegador y contraste
 ├── serve.sh                   servidor HTTP local
 ├── css/codice.css             estilos ónix/oro/hueso, responsive, movimiento reducido
 ├── js/                        nucleo, banco, almacenamiento, runtime, interfaz, app
@@ -66,4 +70,4 @@ codice/
 
 ## Próximo paso
 
-**F2 (publicación)** solo con autorización expresa del usuario: confirmar el repo independiente `datherx/codice`, publicar en GitHub Pages y verificar en vivo por SHA-256. Después, F3 (más ejercicios y simuladores), F4 (segundo módulo) y F5 (integración opcional en OS 0.5). Nada se publica sin autorización.
+F3 (más ejercicios y simuladores de Informática), F4 (segundo módulo) y F5 (integración opcional en OS 0.5). Cualquier publicación o ampliación relevante requiere autorización del usuario y pasa por el CI.

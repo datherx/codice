@@ -3,7 +3,7 @@
 > **Fecha:** 2026-12-27 · **Estado:** cerrada · **Gate F0:** cumplido.
 > **Decisión:** **Brython 3.15.1** (BSD-3-Clause) vendorizado y ejecutado en un
 > **Web Worker** dentro de un `iframe` con `sandbox="allow-scripts"` y CSP sin
-> conexiones externas. **No hay publicación ni repo remoto** todavía.
+> conexiones externas. Publicado después en F2: <https://datherx.github.io/codice/>.
 
 ## 1. Contexto y criterio
 
@@ -133,5 +133,7 @@ tendría que documentarse entonces.
 - `serve.sh` será la forma documentada de abrir la app (HTTP local en
   `127.0.0.1`); `file://` no es compatible con el sandbox sin inline.
 - No se modifica Academia ni se toca `os/`, `distro/` o staging de ISO.
-- **F2 (repo `datherx/codice` y Pages) requiere autorización expresa** del
-  usuario; nada de push ni remoto todavía.
+- **F2 cerrada (2026-12-27):** con autorización expresa del usuario se publicó
+  la app en `https://datherx.github.io/codice/` desde el repo público
+  `datherx/codice` (Pages legacy desde la raíz de `main` con `.nojekyll`). El
+  runtime Brython en Worker + iframe aislado se mantiene sin cambios.

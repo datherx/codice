@@ -1,6 +1,6 @@
 # Licencias — DatherX Códice
 
-> **Actualizado:** 2026-12-27 (Fase 0 y MVP local F1).
+> **Actualizado:** 2026-12-27 (Fase 0, F1 y publicación F2 en `https://datherx.github.io/codice/`).
 
 ## Proyecto
 

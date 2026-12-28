@@ -1,6 +1,6 @@
 # Plan del MVP — DatherX Códice · Informática
 
-> **Fecha:** 2026-12-25 · **Estado:** Fase 0 cerrada (2026-12-27); **F1 cerrada — MVP local (2026-12-27)**. Sin repo remoto ni publicación.
+> **Fecha:** 2026-12-25 · **Estado:** Fase 0 cerrada; F1 cerrada y **F2 cerrada — publicada en GitHub Pages** (2026-12-27) en <https://datherx.github.io/codice/> · repo público `datherx/codice`.
 > **Nombre cerrado:** DatherX Códice. El primer módulo se llama **Códice · Informática**; los siguientes serán módulos de otras disciplinas sobre el mismo motor.
 > **Runtime decidido (F0):** Brython 3.15.1 (BSD-3-Clause) en Web Worker dentro de iframe aislado; ver [`FASE-0.md`](FASE-0.md) y [`LICENCIAS.md`](LICENCIAS.md).
 
@@ -183,7 +183,7 @@ Ejecución de código del usuario:
 |---|---|---|
 | **F0 · Spike de runtime** | Probar candidatos Python offline en Firefox; medir peso, arranque, `file://`, licencia, aislamiento | **Hecha (2026-12-27):** ADR en [`docs/FASE-0.md`](FASE-0.md), licencia en [`docs/LICENCIAS.md`](LICENCIAS.md), Brython 3.15.1 en Worker + prototipo aislado probado en `prototipo/fase-0/` y `pruebas/fase-0/verifica.py` |
 | **F1 · MVP local** | Shell estático, motor, banco de 16 ejercicios, editor, pistas, pruebas, guardado/exportación, accesibilidad | **Hecha (2026-12-27):** criterios de la sección 7 en verde; suite Node 31/31, navegador 16/16, contraste 0 fallos AA, capturas revisadas y 0 peticiones externas; ver [`ARQUITECTURA.md`](ARQUITECTURA.md) y [`PRUEBAS.md`](PRUEBAS.md) |
-| **F2 · Publicación** | Repo `datherx/codice`, GitHub Pages `https://datherx.github.io/codice/`, README y docs; verificación en vivo por SHA-256 | **Autorización expresa del usuario** + workflow en verde + hashes en vivo idénticos |
+| **F2 · Publicación** | Repo `datherx/codice`, GitHub Pages `https://datherx.github.io/codice/`, README y docs; verificación en vivo por SHA-256 | **Hecha (2026-12-27), con autorización expresa:** repo público `datherx/codice`, Pages legacy desde la raíz de `main` con `.nojekyll`, workflow `pruebas` en verde y hashes en vivo idénticos al repo local |
 | **F3 · Ampliación Informática** | Más ejercicios del Nivel 1, Nivel 2, simuladores de terminal/Git, soluciones descargables; enlace desde fichas de Academia | Revisión por persona competente y prueba con estudiantes antes de declarar cobertura |
 | **F4 · Segundo módulo** | Módulo de Matemáticas o Física sobre el mismo núcleo; validar tipos nuevos | La interfaz y el guardado no se reescriben; pruebas de regresión pasan |
 | **F5 · OS 0.5** | Copia offline en la imagen y prueba en visor WebKitGTK | Gate de escritorio e imagen; no antes de F2/F3 |
@@ -216,13 +216,14 @@ Ejecución de código del usuario:
 ## 9. Decisiones abiertas
 
 1. Runtime de Python: **resuelto en F0 (2026-12-27)** — Brython 3.15.1 (BSD-3-Clause) en Web Worker dentro de iframe aislado; ver `docs/FASE-0.md`.
-2. Repositorio público `datherx/codice` y URL de Pages (se confirma antes de F2; nada de push sin autorización). La propuesta sigue siendo repo independiente y URL `https://datherx.github.io/codice/`.
+2. **Resuelto en F2 (2026-12-27):** el usuario autorizó publicar con repo público `datherx/codice` y Pages legacy en `https://datherx.github.io/codice/`.
 3. Nombre del segundo módulo y disciplina (F4).
-4. **Resuelto en F1 (2026-12-27):** repo git local e independiente en `~/Proyectos/datherx/codice` (como `monarca`); sin remoto todavía. Confirmar nombre `datherx/codice` al autorizar F2.
+4. **Resuelto en F2 (2026-12-27):** repo git independiente en `~/Proyectos/datherx/codice` con remoto `origin` → `datherx/codice` (como `monarca`), rama `main` publicada.
 5. **Resuelto en F1 (2026-12-27):** editor `textarea` con números de línea, `wrap="off"`, `maxlength=20000` y atajos propios (`Ctrl+Enter` para probar), sin CodeMirror ni dependencias.
 
 ## 10. Registro
 
 - **2026-12-25:** se crea el plan inicial en `~/Proyectos/datherx/codice/` y la nota de bóveda `~/Obsidian/Referencias/DatherX Códice.md`. Sin código, sin repo remoto y sin publicación.
 - **2026-12-27:** **Fase 0 cerrada.** Se compararon Brython 3.15.1 y Pyodide 314.0.8 en Firefox 162 real (peso, arranque, HTTP con/sin CORS, `file://`, sandbox, CSP, errores y licencias). Se elige Brython 3.15.1 vendorizado (BSD-3-Clause) dentro de un Web Worker en iframe con `sandbox="allow-scripts"`; un bucle infinito se corta por tiempo sin congelar al padre (probado a los 2.8 s con límite de 2.5 s). Prototipo en `prototipo/fase-0/`, prueba `pruebas/fase-0/verifica.py` en verde, `serve.sh`, `docs/FASE-0.md`, `docs/LICENCIAS.md` y `LICENSE` GPL-3.0-or-later. `file://` dentro del sandbox queda descartado como camino principal (requiere inline de 6.1 MB); se usa HTTP local y se documenta. Sin push, sin repo remoto y sin publicación; Academia, OS 0.5 y staging de ISO intactos.
+- **2026-12-27:** **F2 cerrada (publicación).** Con autorización expresa del usuario se creó el repo público `datherx/codice`, se añadió `.nojekyll` y el workflow `.github/workflows/ci.yml` (pruebas Node/HTML/Python, suite de navegador con Firefox oficial y contraste WCAG AA). GitHub Pages legacy sirve la raíz de `main` en `https://datherx.github.io/codice/`. Se verificó en vivo: HTTP 200 y SHA-256 idénticos al local en los archivos principales, workflow `pruebas` en verde y prueba de carga/ejecución de la app publicada. Detalle en [`PRUEBAS.md`](PRUEBAS.md).
 - **2026-12-27:** **F1 cerrada (MVP local).** Se implementó el shell estático (`index.html`, `runner.html`, `css/codice.css`), los módulos `nucleo`, `banco`, `almacenamiento`, `runtime`, `interfaz` y `app`, los 16 ejercicios de Informática Nivel 1 (`contenido/informatica/nivel-1.js`), Brython vendorizado en `vendor/brython/`, fuentes OFL e isotipo. Se corrigió el puente `postMessage` del runtime (listener en `window` en vez de `document`) y `data-vista` de la vista «Ejercicio no encontrado». Pruebas: Node **31/31**, navegador Firefox **16/16** (42.5 s, 0 errores de consola, 0 peticiones externas, 320 px real en marco), contraste AA real **720 textos / mínimo 6.47:1 / 0 fallos**, `tidy -qe index.html` sin errores y `node --check` OK. Documentación: `README.md`, `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `docs/LICENCIAS.md` actualizada. Sin commit remoto, sin push, sin publicación; Academia, OS 0.5, `os/`, `distro/` y staging de ISO intactos.

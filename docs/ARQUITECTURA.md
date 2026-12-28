@@ -1,6 +1,6 @@
 # Arquitectura — DatherX Códice (MVP F1)
 
-> **Actualizado:** 2026-12-27 (MVP local F1). Sin repositorio remoto ni publicación.
+> **Actualizado:** 2026-12-27 (F2 publicada). En vivo en <https://datherx.github.io/codice/> · repo <https://github.com/datherx/codice>.
 > Complementa [`PLAN.md`](PLAN.md), [`FASE-0.md`](FASE-0.md) y [`PRUEBAS.md`](PRUEBAS.md).
 
 ## 1. Panorama
@@ -294,6 +294,14 @@ escucha `hashchange`, no usa History API y funciona con enlaces directos y recar
 - El runtime Python es Brython (no CPython): cubre lo necesario para el Nivel 1;
   `input()` no se usa (el enunciado lo advierte) porque la ejecución está aislada y
   sin teclado.
-- Requiere servirse por HTTP local (`./serve.sh`) para ejecutar código.
+- Requiere servirse por HTTP (en producción GitHub Pages; en local `./serve.sh`) para ejecutar código; `file://` no funciona con el sandbox.
 - Las pruebas y soluciones viven en archivos estáticos: es autoestudio, no examen.
-- **Sin repo remoto ni publicación** hasta autorización expresa (F2).
+- Publicado en GitHub Pages y sin backend propio; el progreso no se sincroniza entre dispositivos.
+
+## 9. Publicación y CI (F2)
+
+- **Repositorio:** público `datherx/codice` en GitHub, rama `main`, identidad `DevShadowMstr`. Carpeta local `~/Proyectos/datherx/codice` con remoto `origin`.
+- **GitHub Pages:** modo legacy desde la raíz de `main` (`/`), HTTPS forzado, sin paso de build. `.nojekyll` evita que Jekyll procese el sitio y hace que los archivos se sirvan tal cual están en el repo. URL: `https://datherx.github.io/codice/`.
+- **Rutas relativas:** todos los recursos de `index.html` y `runner.html` son relativos (`js/`, `css/`, `vendor/`, `assets/`), así que la app funciona igual en la raíz de un dominio (`/codice/`) que en local. Las rutas internas de la app usan hash (`#/`, `#/ejercicio/<id>`), por lo que no dependen del `base` del servidor.
+- **CI:** `.github/workflows/ci.yml` corre en `push` a `main`, `pull_request` y `workflow_dispatch`. Job `estaticas`: suite Node completa, `node --check`, `py_compile` y `tidy -qe` sobre `index.html` y `runner.html`. Job `navegador`: descarga Firefox oficial (tarball de Mozilla), ejecuta la suite Marionette completa y el contraste WCAG AA real. Sin secretos ni permisos de escritura.
+- **Verificación de publicación:** comparación por SHA-256 entre los archivos versionados localmente y los servidos por Pages, además de carga real de la URL publicada con 0 errores de consola y 0 peticiones externas.

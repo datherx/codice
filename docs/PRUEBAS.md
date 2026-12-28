@@ -1,11 +1,13 @@
-# Pruebas — DatherX Códice (F1)
+# Pruebas — DatherX Códice (F1 y F2)
 
-> **Actualizado:** 2026-12-27. Resultados de la corrida de cierre de F1 con
-> Firefox 162.0.2, Node v26.15.1 y Python 3.14.10 en el host Arch.
+> **Actualizado:** 2026-12-27. Resultados de las corridas de cierre de F1 y F2
+> con Firefox 162.0.2, Node v26.15.1 y Python 3.14.10 en el host Arch.
 
-Todas las pruebas son locales: no hay CI ni publicación todavía (F2 requiere
-autorización expresa). No necesitan internet; el servidor de pruebas escucha solo
-en `127.0.0.1` con un puerto libre.
+Las pruebas no necesitan internet: el servidor de pruebas escucha solo en
+`127.0.0.1` con un puerto libre. Desde F2, `.github/workflows/ci.yml` repite en
+GitHub Actions las pruebas estáticas (Node, sintaxis y `tidy`), la suite de
+navegador con Firefox oficial y el contraste WCAG AA en cada push a `main`, pull
+request y ejecución manual.
 
 ## 1. Comandos
 
@@ -188,7 +190,10 @@ con texto ónix superan 7:1).
 - **Cambiar CSP, HTML o JS:** `estatica.test.js` falla a propósito ante scripts
   inline, `style=`, `innerHTML`, red, `localStorage` fuera de `almacenamiento.js`,
   `allow-same-origin`, etc.
-- **No hay workflow de CI todavía:** se añadirá en F2 (publicación), que requiere
-  autorización expresa del usuario.
+- **CI:** `.github/workflows/ci.yml` ejecuta en GitHub Actions lo mismo que la
+  sección 1: job `estaticas` (suite Node, `node --check`, `py_compile`, `tidy -qe`)
+  y job `navegador` (Firefox oficial descargado de Mozilla, suite Marionette y
+  contraste). Si se añade una prueba nueva, ambos caminos deben seguir pasando; no
+  requiere secretos ni permisos de escritura.
 - **Pendiente fuera de F1:** prueba en WebKitGTK/OS 0.5 (F5), segundo módulo (F4),
   más ejercicios y simuladores (F3) y revisión por persona competente/estudiantes.
