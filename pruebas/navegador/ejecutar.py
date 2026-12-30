@@ -511,7 +511,7 @@ def prueba_arranque(ctx):
     rutas = ctx.servidor.rutas()
     for esperada in [
         "/", "/css/codice.css", "/js/nucleo.js", "/js/app.js", "/contenido/informatica/nivel-1.js",
-        "/assets/isotipo.svg", "/assets/fuentes/SpaceGrotesk-Bold.ttf", "/assets/fuentes/Inter-Regular.ttf",
+        "/assets/isotipo.svg", "/assets/fuentes/SpaceGrotesk-Bold.woff2", "/assets/fuentes/Inter-Regular.woff2",
         "/__prueba__/captura.js",
     ]:
         ctx.check(esperada in rutas, f"falta petición local esperada: {esperada}")

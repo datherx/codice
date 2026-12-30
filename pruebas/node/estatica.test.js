@@ -40,8 +40,10 @@ test('index.html: CSP estricta, sin estilos ni scripts inline y recursos locales
   assert.ok(!html.includes('http://'));
   assert.ok(!html.includes('target="_blank"'));
 
-  const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+  const scripts = [...html.matchAll(/<script src="([^"]+)"(?: defer)?><\/script>/g)].map((m) => m[1]);
   assert.deepEqual(scripts, APP_JS);
+  assert.equal((html.match(/<script src="[^"]+" defer><\/script>/g) || []).length, APP_JS.length,
+    'todos los scripts deben cargarse con defer');
   scripts.forEach((s) => assert.ok(fs.existsSync(ruta(s)), s));
   assert.ok(html.includes('<link rel="stylesheet" href="css/codice.css">'));
   assert.ok(html.includes('src="assets/isotipo.svg"'));
@@ -161,10 +163,11 @@ test('CSS: fuentes locales, sin @import ni URLs externas y movimiento reducido',
   assert.ok(urls.length >= 5, 'debe declarar las fuentes locales');
   urls.forEach((u) => {
     assert.ok(!u.startsWith('/') && !u.startsWith('http'), 'URL no local en CSS: ' + u);
+    assert.ok(u.endsWith('.woff2'), 'fuente no optimizada: ' + u);
     assert.ok(fs.existsSync(ruta('css/' + u)), 'archivo no encontrado: css/' + u);
   });
-  ['SpaceGrotesk-Regular.ttf', 'SpaceGrotesk-Medium.ttf', 'SpaceGrotesk-Bold.ttf',
-    'Inter-Regular.ttf', 'Inter-SemiBold.ttf'].forEach((f) => {
+  ['SpaceGrotesk-Regular.woff2', 'SpaceGrotesk-Medium.woff2', 'SpaceGrotesk-Bold.woff2',
+    'Inter-Regular.woff2', 'Inter-SemiBold.woff2'].forEach((f) => {
     assert.ok(css.includes(f), 'falta @font-face para ' + f);
   });
   assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
