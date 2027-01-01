@@ -172,7 +172,7 @@ Ejecución de código del usuario:
 
 ## 5. Integración con el ecosistema DatherX
 
-- **Academia (MVP):** cada ejercicio enlaza a su ficha publicada en `https://datherx.github.io/datherx/academy/<slug>.html`. En una fase posterior, un cambio separado en `genera-academy.py` puede añadir un enlace «Practicar en Códice» a las fichas con ejercicios, leyendo un manifiesto estático; el MVP no modifica Academia.
+- **Academia (MVP):** cada ejercicio enlaza a su ficha publicada en `https://datherx.github.io/datherx/academia/<slug>.html`. En una fase posterior, un cambio separado en `genera-academy.py` puede añadir un enlace «Practicar en Códice» a las fichas con ejercicios, leyendo un manifiesto estático; el MVP no modifica Academia.
 - **Portal:** cuando esté publicado, se valora una tarjeta/enlace a Códice como cuarto producto; requiere cambio y publicación aparte.
 - **DatherX OS 0.5:** meta futura; el visor WebKitGTK podría abrir Códice desde copia local. El MVP no depende de OS; si se integra, se prueba en WebKitGTK y con 2 GB de RAM.
 - **MONARCA y FreeLLMAPI:** sin relación técnica.

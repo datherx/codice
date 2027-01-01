@@ -496,7 +496,7 @@ def prueba_arranque(ctx):
     ctx.check(all(s.startswith(ctx.url + "/") for s in info["scripts"]), f"script externo: {info['scripts']}")
     ctx.check(sum(1 for s in info["scripts"] if s.endswith("/__prueba__/captura.js")) == 1, "falta captura externa")
     ctx.check(all(h.startswith(ctx.url + "/") for h in info["hojas"] if h), f"hoja externa: {info['hojas']}")
-    permitidos = {"https://datherx.github.io/datherx/academy/", "https://datherx.github.io/"}
+    permitidos = {"https://datherx.github.io/datherx/academia/", "https://datherx.github.io/"}
     ctx.check(len(info["enlacesExternos"]) == 3, f"enlaces externos: {info['enlacesExternos']}")
     for u in info["enlacesExternos"]:
         ctx.check(u in permitidos, f"enlace externo no permitido: {u}")

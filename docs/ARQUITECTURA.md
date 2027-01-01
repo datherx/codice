@@ -75,7 +75,7 @@ Constantes y utilidades sin DOM:
 - `normalizarRespuestaCorta(texto)`: minúsculas, sin acentos (NFD), espacios
   colapsados y sin comas de millares entre dígitos (`2,048` → `2048`).
 - `formatearMs`, `enlaceFicha(ficha)` (URL de la ficha en
-  `https://datherx.github.io/datherx/academy/<slug>.html`).
+  `https://datherx.github.io/datherx/academia/<slug>.html`).
 - `registrarModulo(modulo)`: los archivos de `contenido/` se registran al cargarse.
 
 ### 3.2 `js/banco.js` — `Codice.banco`
@@ -270,7 +270,7 @@ escucha `hashchange`, no usa History API y funciona con enlaces directos y recar
   estáticas en Node.
 - **Enlaces externos:** solo los tres del ecosistema, sin `target="_blank"`:
   Academia y Portal en `index.html`, más la ficha por ejercicio
-  (`https://datherx.github.io/datherx/academy/<slug>.html`).
+  (`https://datherx.github.io/datherx/academia/<slug>.html`).
 - **Accesibilidad:** un solo `h1` por vista, tierras `header`/`nav`/`main`/`footer`,
   foco visible (`:focus-visible`), áreas táctiles ≥ 44 px, etiquetas explícitas en
   todos los controles, `aria-keyshortcuts="Control+Enter"`, regiones `aria-live`,

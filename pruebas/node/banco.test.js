@@ -41,7 +41,7 @@ test('tituloFicha y enlace a Academia', () => {
   assert.equal(banco.tituloFicha('no-existe'), 'no-existe');
   banco.modulo.fichas.forEach((f) => {
     const url = C.enlaceFicha(f.id);
-    assert.equal(url, 'https://datherx.github.io/datherx/academy/' + f.id + '.html');
+    assert.equal(url, 'https://datherx.github.io/datherx/academia/' + f.id + '.html');
   });
 });
 

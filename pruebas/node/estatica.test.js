@@ -57,7 +57,7 @@ test('index.html: CSP estricta, sin estilos ni scripts inline y recursos locales
   enlaces.forEach((u) => {
     assert.ok(u.startsWith('https://datherx.github.io/'), 'enlace externo no permitido: ' + u);
   });
-  assert.ok(enlaces.includes('https://datherx.github.io/datherx/academy/'));
+  assert.ok(enlaces.includes('https://datherx.github.io/datherx/academia/'));
   assert.ok(enlaces.includes('https://datherx.github.io/'));
 
   const urls = [...html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)].map((m) => m[1]);
@@ -101,7 +101,7 @@ test('JS de la app: sin red, sin HTML dinámico y sin APIs prohibidas', () => {
     urls.forEach((u) => assert.ok(u.startsWith('https://datherx.github.io/'), rel + ': URL externa no permitida ' + u));
   });
   const nucleo = leer('js/nucleo.js');
-  assert.ok(nucleo.includes("'https://datherx.github.io/datherx/academy/'"));
+  assert.ok(nucleo.includes("'https://datherx.github.io/datherx/academia/'"));
   assert.ok(leer('js/almacenamiento.js').includes('global.localStorage'));
 });
 

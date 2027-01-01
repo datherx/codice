@@ -84,6 +84,6 @@
   };
 
   C.enlaceFicha = function (ficha) {
-    return 'https://datherx.github.io/datherx/academy/' + encodeURIComponent(ficha) + '.html';
+    return 'https://datherx.github.io/datherx/academia/' + encodeURIComponent(ficha) + '.html';
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
