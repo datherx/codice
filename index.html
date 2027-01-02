@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0B0C">
-<meta name="description" content="DatherX Códice: práctica interactiva de Informática del Nivel 1. Sin conexión, sin cuentas y con ejecución aislada de Python.">
+<meta name="description" content="DatherX Códice: práctica interactiva de Informática del Nivel 1. Sin cuentas, sin peticiones de red durante el uso y con ejecución aislada de Python en tu navegador.">
 <title>DatherX Códice — Informática · Nivel 1</title>
 <link rel="canonical" href="https://datherx.github.io/codice/">
 <meta name="robots" content="index, follow">
@@ -15,14 +15,14 @@
 <meta property="og:locale" content="es_MX">
 <meta property="og:url" content="https://datherx.github.io/codice/">
 <meta property="og:title" content="DatherX Códice — Práctica interactiva de Informática">
-<meta property="og:description" content="16 ejercicios de Informática del Nivel 1 con Python en tu navegador, sin conexión, sin cuentas y con ejecución aislada.">
+<meta property="og:description" content="16 ejercicios de Informática del Nivel 1 con Python en tu navegador, sin cuentas ni peticiones de red durante el uso y con ejecución aislada. La web publicada necesita internet para abrirse; para usarla sin conexión, sirve una copia local con ./serve.sh.">
 <meta property="og:image" content="https://datherx.github.io/codice/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="DatherX Códice: práctica interactiva de Informática, Nivel 1">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DatherX Códice — Práctica interactiva de Informática">
-<meta name="twitter:description" content="16 ejercicios de Informática del Nivel 1 con Python en tu navegador, sin conexión, sin cuentas y con ejecución aislada.">
+<meta name="twitter:description" content="16 ejercicios de Informática del Nivel 1 con Python en tu navegador, sin cuentas ni peticiones de red durante el uso y con ejecución aislada. La web publicada necesita internet para abrirse; para usarla sin conexión, sirve una copia local con ./serve.sh.">
 <meta name="twitter:image" content="https://datherx.github.io/codice/assets/og.png">
 <link rel="icon" type="image/svg+xml" href="assets/isotipo.svg">
 <link rel="preload" href="assets/fuentes/SpaceGrotesk-Medium.woff2" as="font" type="font/woff2" crossorigin>
@@ -50,14 +50,15 @@
 <main id="contenido" class="contenido" tabindex="-1">
   <div id="app"></div>
   <noscript>
-    <p class="aviso-noscript">DatherX Códice necesita JavaScript para mostrarse y ejecutar los ejercicios. Todo ocurre en tu navegador, sin conexión a servidores externos.</p>
+    <p class="aviso-noscript">DatherX Códice necesita JavaScript para mostrarse y ejecutar los ejercicios. Todo ocurre en tu navegador, sin peticiones a servidores externos una vez cargada la página.</p>
   </noscript>
 </main>
 <div id="anuncios" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <footer class="pie">
   <div class="pie-interior">
-    <p>DatherX Códice · Práctica offline para <a href="https://datherx.github.io/datherx/academia/">DatherX Academia</a>. Parte del <a href="https://datherx.github.io/">ecosistema DatherX</a>.</p>
+    <p>DatherX Códice · Práctica interactiva para <a href="https://datherx.github.io/datherx/academia/">DatherX Academia</a>. Parte del <a href="https://datherx.github.io/">ecosistema DatherX</a>.</p>
     <p>Software libre con licencia GPL-3.0-or-later. Sin cuentas, sin cookies y sin analítica. Hecho en México.</p>
+    <p class="pie-nota">La web publicada necesita internet para abrirse. Para usarlo sin conexión, descarga el repositorio y ejecuta <code>./serve.sh</code>; abrir <code>index.html</code> con <code>file://</code> no funciona con el sandbox.</p>
   </div>
 </footer>
 <script src="js/nucleo.js" defer></script>

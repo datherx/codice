@@ -1227,6 +1227,10 @@ code, kbd, pre, textarea {
   max-width: 62ch;
 }
 
+.pie p.pie-nota {
+  flex-basis: 100%;
+}
+
 .pie a {
   color: var(--oro-claro);
   display: inline-flex;

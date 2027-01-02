@@ -13,7 +13,9 @@ Academia. El primer módulo es **Códice · Informática · Nivel 1**, con 16 ej
 - **Sin servidor propio:** el contenido se carga como JS estático; no hay `fetch`,
   `XMLHttpRequest` ni backend. El único HTTP necesario es el archivo local que sirve
   la carpeta (p. ej. `./serve.sh`) porque el sandbox de ejecución no funciona en
-  `file://` (ver [`FASE-0.md`](FASE-0.md)).
+  `file://` (ver [`FASE-0.md`](FASE-0.md)). La web publicada en GitHub Pages requiere
+  internet para abrirse; para uso sin conexión se descarga el repositorio y se sirve
+  con `./serve.sh`.
 - **Sin cuentas, cookies, analítica ni red:** la CSP de `index.html` es
   `connect-src 'none'` y las pruebas de navegador comprueban 0 peticiones externas.
 - **Progreso local:** una sola clave de `localStorage`, `datherx_codice_v1`, con

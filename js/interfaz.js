@@ -106,7 +106,7 @@
         ])
       ]),
       barra,
-      crear('p', { clase: 'nota', texto: 'Todo se guarda solo en este navegador (localStorage). Sin cuentas, sin red y sin cookies.' })
+      crear('p', { clase: 'nota', texto: 'Todo se guarda solo en este navegador (localStorage). Sin cuentas, sin peticiones de red y sin cookies.' })
     ]);
     seccion.appendChild(panelProgreso);
 
