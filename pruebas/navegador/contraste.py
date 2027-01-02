@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ejecutar import cargar_soluciones  # noqa: E402
 from marioneta import Cliente  # noqa: E402
-from servidor import ServidorPruebas  # noqa: E402
+from servidor import Servidor404, ServidorPruebas  # noqa: E402
 
 MEDIR_JS = r"""
 function parseColor(s) {
@@ -163,6 +163,8 @@ def main() -> int:
     soluciones = cargar_soluciones()
     servidor = ServidorPruebas(RAIZ)
     url = servidor.iniciar()
+    servidor404 = Servidor404(RAIZ)
+    url404 = servidor404.iniciar() + "/codice/"
     c = Cliente()
     rev = Revision(c)
     try:
@@ -217,12 +219,20 @@ def main() -> int:
         c.js("document.documentElement.setAttribute('data-reducir-movimiento','si'); location.hash='#/ejercicio/inf-n1-008'; return true;")
         time.sleep(0.5)
         rev.medir("008 movimiento reducido")
+        c.ventana(1440, 980)
+        c.navegar(url404 + "no-existe-x")
+        time.sleep(0.9)
+        rev.medir("404 propia 1440")
+        c.ventana(500, 900)
+        time.sleep(0.3)
+        rev.medir("404 propia 500")
     finally:
         try:
             c.cerrar()
         finally:
             c.limpiar()
         servidor.cerrar()
+        servidor404.cerrar()
     print()
     print(f"Resultado: {rev.total} textos medidos · mínimo {rev.minimo:.2f}:1 · {rev.malos} fallos AA")
     return 1 if rev.malos else 0

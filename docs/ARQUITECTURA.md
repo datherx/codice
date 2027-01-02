@@ -1,6 +1,6 @@
 # Arquitectura — DatherX Códice (MVP F1)
 
-> **Actualizado:** 2026-12-27 (F2 publicada). En vivo en <https://datherx.github.io/codice/> · repo <https://github.com/datherx/codice>.
+> **Actualizado:** 2027-01-01 (404 propia sumada a F2). En vivo en <https://datherx.github.io/codice/> · repo <https://github.com/datherx/codice>.
 > Complementa [`PLAN.md`](PLAN.md), [`FASE-0.md`](FASE-0.md) y [`PRUEBAS.md`](PRUEBAS.md).
 
 ## 1. Panorama
@@ -28,6 +28,7 @@ Academia. El primer módulo es **Códice · Informática · Nivel 1**, con 16 ej
 codice/
 ├── index.html                     shell de la app (CSP estricta, sin inline)
 ├── runner.html                    marco aislado de ejecución (Brython + Worker)
+├── 404.html                       página propia de error (GitHub Pages la sirve con HTTP 404)
 ├── serve.sh                       servidor HTTP local para probar
 ├── css/
 │   └── codice.css                 estilos ónix/oro/hueso, responsive, reduced-motion
@@ -275,7 +276,7 @@ escucha `hashchange`, no usa History API y funciona con enlaces directos y recar
   foco visible (`:focus-visible`), áreas táctiles ≥ 44 px, etiquetas explícitas en
   todos los controles, `aria-keyshortcuts="Control+Enter"`, regiones `aria-live`,
   diálogo nativo con foco atrapado por el navegador, contraste AA real medido
-  (mínimo 7.28:1 en las vistas probadas; ver [`PRUEBAS.md`](PRUEBAS.md)).
+  (mínimo 6.47:1 en las vistas probadas; ver [`PRUEBAS.md`](PRUEBAS.md)).
 - **Movimiento reducido:** se respeta `@media (prefers-reduced-motion: reduce)` y la
   preferencia local `html[data-reducir-movimiento="si"]`; desactiva la animación de
   entrada (`.vista`) y las transiciones.
@@ -303,5 +304,6 @@ escucha `hashchange`, no usa History API y funciona con enlaces directos y recar
 - **Repositorio:** público `datherx/codice` en GitHub, rama `main`, identidad `DevShadowMstr`. Carpeta local `~/Proyectos/datherx/codice` con remoto `origin`.
 - **GitHub Pages:** modo legacy desde la raíz de `main` (`/`), HTTPS forzado, sin paso de build. `.nojekyll` evita que Jekyll procese el sitio y hace que los archivos se sirvan tal cual están en el repo. URL: `https://datherx.github.io/codice/`.
 - **Rutas relativas:** todos los recursos de `index.html` y `runner.html` son relativos (`js/`, `css/`, `vendor/`, `assets/`), así que la app funciona igual en la raíz de un dominio (`/codice/`) que en local. Las rutas internas de la app usan hash (`#/`, `#/ejercicio/<id>`), por lo que no dependen del `base` del servidor.
-- **CI:** `.github/workflows/ci.yml` corre en `push` a `main`, `pull_request` y `workflow_dispatch`. Job `estaticas`: suite Node completa, `node --check`, `py_compile` y `tidy -qe` sobre `index.html` y `runner.html`. Job `navegador`: descarga Firefox oficial (tarball de Mozilla), ejecuta la suite Marionette completa y el contraste WCAG AA real. Sin secretos ni permisos de escritura.
+- **404 propia:** `404.html` en la raíz del repo la sirve GitHub Pages con HTTP 404 en cualquier ruta inexistente bajo `/codice/` (y con HTTP 200 directo). Usa `lang="es-MX"`, `noindex`, sin canonical ni scripts, CSP con `script-src 'none'` y `connect-src 'none'`, una única hoja `/codice/css/codice.css` con el bloque `.pagina-error`/`.error-404*`, isotipo y fuentes locales con rutas absolutas `/codice/…` (para que resuelvan también en rutas anidadas), y enlaces solo a `/codice/`, Laboratorios de Academia y el ecosistema. Se presenta como «Laboratorio de DatherX Academia»; la hoja de estilos de Códice concentra los estilos de la 404 al final.
+- **CI:** `.github/workflows/ci.yml` corre en `push` a `main`, `pull_request` y `workflow_dispatch`. Job `estaticas`: suite Node completa, `node --check`, `py_compile` y `tidy -qe` sobre `index.html`, `runner.html` y `404.html`. Job `navegador`: descarga Firefox oficial (tarball de Mozilla), ejecuta la suite Marionette completa y el contraste WCAG AA real. Sin secretos ni permisos de escritura.
 - **Verificación de publicación:** comparación por SHA-256 entre los archivos versionados localmente y los servidos por Pages, además de carga real de la URL publicada con 0 errores de consola y 0 peticiones externas.

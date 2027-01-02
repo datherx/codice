@@ -1,7 +1,8 @@
-# Pruebas — DatherX Códice (F1 y F2)
+# Pruebas — DatherX Códice (F1, F2 y 404 propia)
 
-> **Actualizado:** 2026-12-27. Resultados de las corridas de cierre de F1 y F2
-> con Firefox 162.0.2, Node v26.15.1 y Python 3.14.10 en el host Arch.
+> **Actualizado:** 2027-01-01. Resultados de las corridas de cierre de F1 y F2
+> (2026-12-27) y de la 404 propia (2027-01-01) con Firefox 162.0.2,
+> Node v26.15.1 y Python 3.14.10 en el host Arch.
 
 Las pruebas no necesitan internet: el servidor de pruebas escucha solo en
 `127.0.0.1` con un puerto libre. Desde F2, `.github/workflows/ci.yml` repite en
@@ -30,7 +31,7 @@ python3 pruebas/navegador/contraste.py
 
 # Sintaxis y HTML
 for f in js/*.js contenido/informatica/nivel-1.js pruebas/soluciones/soluciones.js; do node --check "$f"; done
-tidy -qe index.html
+tidy -qe index.html runner.html 404.html
 
 # Regresión de la Fase 0 (requiere geckodriver)
 GECKODRIVER=/tmp/opencode/codice-f0/geckodriver python3 pruebas/fase-0/verifica.py
@@ -51,9 +52,9 @@ contexto `vm` los módulos clásicos (`nucleo`, `banco`, `almacenamiento`,
 | `esquema.test.js` | Constantes y estado inicial; el módulo `informatica-n1` valida; 16 ids correlativos sin duplicados; distribución 12 código / 4 concepto sobre 6 fichas; pistas, fuentes y pruebas consistentes; variantes de respuesta corta y límites; `validarModulo` rechaza módulos rotos sin lanzar; `pruebas/soluciones/soluciones.js` cubre los 16 ejercicios y cada incorrecta de verdad falla. |
 | `almacenamiento.test.js` | Guardar/cargar con la clave `datherx_codice_v1`; exportar JSON legible y reimportable; rechazo de vacío, JSON roto, tamaño > 100 KB y tipos incorrectos; validación estricta (campos faltantes, extra, esquema/versión, ejercicios desconocidos, pistas fuera de rango); importar válido reemplaza y persiste, inválido no toca el avance; modo en memoria sin `localStorage` o con fallos; avance dañado se descarta con aviso y se puede sobrescribir; borrar limpia clave, aviso y memoria. |
 | `banco.test.js` | `obtener`, `posicion`, `siguiente`; grupos en orden de ficha; título y enlace a Academia; `resumen` por estado; `estadoVisual` y normalización de respuestas cortas; utilidades de `nucleo`. |
-| `estatica.test.js` | `index.html`: CSP exacta sin red, sin `<style>`, `style=`, scripts inline, manejadores `on*`, `javascript:`, `http://` ni `target="_blank"`; recursos locales existentes; enlaces externos solo a `https://datherx.github.io/…`. JS propio: prohibidos `eval`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `document.cookie`, `indexedDB`, `sessionStorage`, `.style.*`, `allow-same-origin` y `http://`; `localStorage` solo en `almacenamiento.js`. Sintaxis válida de todos los JS y del script de `runner.html`. CSP de `runner.html` sin red; Brython en Worker, protocolo, `worker.terminate()`, `LIMITE_PYTHON`, `LIMITE_SALIDA`, truncado y `importScripts`. `runtime.js`: sandbox solo scripts, cola, `detener`, tiempo límite y destrucción. CSS: 5 fuentes locales, sin `@import` ni URLs externas, movimiento reducido, paleta, `:focus-visible`, áreas ≥ 44 px, `.marco-aislado`, `[hidden]`. Licencias: SHA-256 de Brython, `LICENCE.txt` BSD-3-Clause de Pierre Quentel, OFL de Inter y Space Grotesk, GPL-3.0 en `LICENSE`, `docs/LICENCIAS.md` con las fuentes y `docs/ARQUITECTURA.md`/`docs/PRUEBAS.md` presentes y coherentes. |
+| `estatica.test.js` | `index.html`: CSP exacta sin red, sin `<style>`, `style=`, scripts inline, manejadores `on*`, `javascript:`, `http://` ni `target="_blank"`; recursos locales existentes; enlaces externos solo a `https://datherx.github.io/…`. `404.html`: página propia con `lang="es-MX"`, `noindex`, sin canonical, CSP con `script-src 'none'`, sin scripts, estilos ni manejadores inline, un solo `h1`, `main#contenido`, recursos `/codice/…` existentes, enlaces solo al ecosistema y estilos `.pagina-error`/`.error-404*` en el CSS. JS propio: prohibidos `eval`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `document.cookie`, `indexedDB`, `sessionStorage`, `.style.*`, `allow-same-origin` y `http://`; `localStorage` solo en `almacenamiento.js`. Sintaxis válida de todos los JS y del script de `runner.html`. CSP de `runner.html` sin red; Brython en Worker, protocolo, `worker.terminate()`, `LIMITE_PYTHON`, `LIMITE_SALIDA`, truncado y `importScripts`. `runtime.js`: sandbox solo scripts, cola, `detener`, tiempo límite y destrucción. CSS: 5 fuentes locales, sin `@import` ni URLs externas, movimiento reducido, paleta, `:focus-visible`, áreas ≥ 44 px, `.marco-aislado`, `[hidden]`. Licencias: SHA-256 de Brython, `LICENCE.txt` BSD-3-Clause de Pierre Quentel, OFL de Inter y Space Grotesk, GPL-3.0 en `LICENSE`, `docs/LICENCIAS.md` con las fuentes y `docs/ARQUITECTURA.md`/`docs/PRUEBAS.md` presentes y coherentes. |
 
-Resultado de cierre: **31 pruebas, 31 OK, 0 fallos** (~0.1 s).
+Resultado de cierre: **32 pruebas, 32 OK, 0 fallos** (~0.1 s).
 
 ## 3. Suite de navegador — `pruebas/navegador/ejecutar.py`
 
@@ -67,13 +68,17 @@ Cómo funciona:
   repo no se modifica). `captura-errores.js` guarda en
   `window.__erroresPrueba` los `error`, `unhandledrejection` y `console.error`;
   cada prueba debe terminar con la lista vacía.
+- `Servidor404` (en el mismo `servidor.py`) sirve el repo bajo `/codice/` e
+  imita GitHub Pages: las rutas inexistentes responden HTTP 404 con el contenido
+  de `404.html`, `/codice/404.html` directo responde 200 y registra cada petición
+  y su código.
 - `marioneta.py` (`Cliente`) lanza un Firefox headless propio con perfil temporal,
   se conecta a Marionette por TCP y expone `navegar`, `js`, `js_async`, `teclas`,
   `captura`, `ventana` y `descargas`.
 - `ejecutar.py` define `Contexto` (navegación por hash, `fresh()`, `responder()`,
   `probar()`/`esperar_resultado()`, lectura de estado local, píldoras, progreso,
   tarjetas, diálogo, importación con `DataTransfer` + `File` + `change`,
-  descarga del respaldo, medición de objetivos ≥ 44 px y de desbordes) y 16 casos.
+  descarga del respaldo, medición de objetivos ≥ 44 px y de desbordes) y 17 casos.
 - Las soluciones correctas e incorrectas se cargan de
   [`../pruebas/soluciones/soluciones.js`](../pruebas/soluciones/soluciones.js)
   ejecutándolo con Node y pasándolas a la página como argumentos de
@@ -82,7 +87,7 @@ Cómo funciona:
   Firefox headless no permite ventanas menores de 500 px; se usa para comprobar
   desbordes a 320 px.
 
-Casos (16/16 OK en ~43 s):
+Casos (17/17 OK en ~43 s):
 
 1. **Arranque:** portada con 16 tarjetas y 6 grupos, un solo `h1`, `<progress>`
    nativo en 0/16 y detalle de conteos, CSP estricta, scripts/hojas locales,
@@ -149,23 +154,33 @@ Casos (16/16 OK en ~43 s):
     en memoria y aviso de error de entorno»): `from browser import window` en el
     código del usuario falla de forma controlada (`error` antes de las pruebas),
     no cambia el título padre ni deja efectos, sin cookies.
+17. **404 propia** (`404.html`): una ruta inexistente responde HTTP 404 con la
+    página propia (`lang="es-MX"`, título «Página no encontrada — DatherX Códice»,
+    un `h1`, `main#contenido`, `noindex`, 0 scripts), isotipo y hoja
+    `/codice/css/codice.css` cargados (HTTP 200), fuentes locales Space Grotesk,
+    botones a `/codice/` y a Laboratorios de Academia, enlaces solo al
+    ecosistema, 0 recursos externos y sin desborde horizontal; `404.html` directo
+    responde 200; ruta anidada con query y ancla conserva la URL y resuelve las
+    rutas absolutas `/codice/…`; a 500 px y en marco real de 320 px no hay
+    desborde y todos los objetivos táctiles miden ≥ 44 px.
 
-Resultado de cierre: **16/16 pruebas OK, 0 fallos** en 42.5 s. Las capturas
-revisadas (1440, 500 y 320) se guardan en `/tmp/opencode/codice-f1/capturas/`
-(temporales, fuera del repo).
+Resultado de cierre: **17/17 pruebas OK, 0 fallos** en 42.4 s. Las capturas
+revisadas (1440, 500 y 320) se guardan en `/tmp/opencode/codice-f1/capturas/` y
+las de la 404 propia (`09-404-1440.png`, `10-404-500.png`) en
+`/tmp/opencode/codice-404/capturas/` (temporales, fuera del repo).
 
 ## 4. Contraste WCAG AA real — `pruebas/navegador/contraste.py`
 
-Recorre 14 vistas/estados (portada 1440 y 500, opción múltiple correcta e
+Recorre 16 vistas/estados (portada 1440 y 500, opción múltiple correcta e
 incorrecta, código inicial/con pista/error de sintaxis/pruebas fallidas/correcto,
-diálogo, respuesta corta, mensaje de error, movimiento reducido) y calcula el
-contraste de cada texto visible contra su fondo efectivo, componiendo capas,
-opacidad y degradados (se evalúan los extremos de luminancia). Umbrales AA: 4.5:1
-normal y 3:1 título grande.
+diálogo, respuesta corta, mensaje de error, movimiento reducido y la 404 propia a
+1440 y 500) y calcula el contraste de cada texto visible contra su fondo
+efectivo, componiendo capas, opacidad y degradados (se evalúan los extremos de
+luminancia). Umbrales AA: 4.5:1 normal y 3:1 título grande.
 
-Resultado de cierre: **720 textos medidos, mínimo 6.47:1, 0 fallos AA** (el
+Resultado de cierre: **760 textos medidos, mínimo 6.47:1, 0 fallos AA** (el
 mínimo corresponde a textos secundarios sobre panel; los botones y chips dorados
-con texto ónix superan 7:1).
+con texto ónix superan 7:1; en la 404 propia el mínimo es 6.7:1).
 
 ## 5. Evidencia de cierre de F1 (2026-12-27)
 
@@ -202,9 +217,22 @@ con texto ónix superan 7:1).
   inline, `style=`, `innerHTML`, red, `localStorage` fuera de `almacenamiento.js`,
   `allow-same-origin`, etc.
 - **CI:** `.github/workflows/ci.yml` ejecuta en GitHub Actions lo mismo que la
-  sección 1: job `estaticas` (suite Node, `node --check`, `py_compile`, `tidy -qe`)
-  y job `navegador` (Firefox oficial descargado de Mozilla, suite Marionette y
-  contraste). Si se añade una prueba nueva, ambos caminos deben seguir pasando; no
-  requiere secretos ni permisos de escritura.
+  sección 1: job `estaticas` (suite Node, `node --check`, `py_compile`, `tidy -qe`
+  sobre `index.html`, `runner.html` y `404.html`) y job `navegador` (Firefox
+  oficial descargado de Mozilla, suite Marionette y contraste). Si se añade una
+  prueba nueva, ambos caminos deben seguir pasando; no requiere secretos ni
+  permisos de escritura.
 - **Pendiente fuera de F1:** prueba en WebKitGTK/OS 0.5 (F5), segundo módulo (F4),
   más ejercicios y simuladores (F3) y revisión por persona competente/estudiantes.
+
+## 8. Evidencia de la 404 propia (2027-01-01)
+
+| Comprobación | Resultado |
+|---|---|
+| `node --test pruebas/node/*.test.js` | 32/32 OK |
+| `python3 pruebas/navegador/ejecutar.py` | 17/17 OK · 42.4 s |
+| `python3 pruebas/navegador/contraste.py` | 760 textos · mínimo 6.47:1 · 0 fallos (404: 20 textos, mínimo 6.7:1) |
+| `tidy -qe index.html runner.html 404.html` | 0 errores |
+| 404 local (Firefox real, `Servidor404`) | ruta inexistente HTTP 404 con la página propia; `404.html` directo 200; ruta anidada con query/ancla conserva URL; 0 scripts; 0 recursos externos; 320 px en marco sin desbordes; objetivos ≥ 44 px |
+| Capturas revisadas | `/tmp/opencode/codice-404/capturas/09-404-1440.png` y `10-404-500.png` (temporales) |
+| GitHub Pages | `404.html` en la raíz del repo; Pages de proyecto lo sirve con HTTP 404 en rutas inexistentes bajo `/codice/` (mismo patrón verificado en MONARCA y Academia) |

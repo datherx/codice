@@ -2,7 +2,7 @@
 
 **Práctica interactiva offline para DatherX Academia.** Un mismo motor de ejercicios con módulos por disciplina; el primero es **Códice · Informática · Nivel 1**, conectado a las seis fichas de Informática Nivel 1 de Academia.
 
-**Estado (27-12-2026):** **F2 cerrada — publicada en GitHub Pages.** App en vivo: <https://datherx.github.io/codice/> · repositorio público: <https://github.com/datherx/codice>. 16 ejercicios (`inf-n1-001` … `inf-n1-016`: 12 de código Python y 4 de concepto), ejecución aislada con Brython 3.15.1, guardado local con exportar/importar, CI en GitHub Actions y pruebas en verde.
+**Estado (01-01-2027):** **F2 cerrada — publicada en GitHub Pages, con 404 propia.** App en vivo: <https://datherx.github.io/codice/> · repositorio público: <https://github.com/datherx/codice>. 16 ejercicios (`inf-n1-001` … `inf-n1-016`: 12 de código Python y 4 de concepto), ejecución aislada con Brython 3.15.1, guardado local con exportar/importar, página `404.html` propia (se presenta como laboratorio de DatherX Academia), CI en GitHub Actions y pruebas en verde.
 
 ## Principios
 
@@ -31,10 +31,10 @@ Recorrido rápido: portada con los 16 ejercicios agrupados por ficha → elige u
 Desde la raíz del repo:
 
 ```sh
-node --test pruebas/node/*.test.js                  # 31 pruebas: esquema, almacenamiento, banco, ejercicios y estática
-python3 pruebas/navegador/ejecutar.py               # 16/16 en Firefox real vía Marionette + servidor HTTP local
-python3 pruebas/navegador/contraste.py              # contraste WCAG AA real (720 textos, mínimo 6.47:1, 0 fallos)
-tidy -qe index.html                                 # 0 errores
+node --test pruebas/node/*.test.js                  # 32 pruebas: esquema, almacenamiento, banco, ejercicios y estática
+python3 pruebas/navegador/ejecutar.py               # 17/17 en Firefox real vía Marionette + servidor HTTP local
+python3 pruebas/navegador/contraste.py              # contraste WCAG AA real (760 textos, mínimo 6.47:1, 0 fallos)
+tidy -qe index.html runner.html 404.html            # 0 errores
 GECKODRIVER=/tmp/opencode/codice-f0/geckodriver python3 pruebas/fase-0/verifica.py   # regresión de F0
 ```
 
@@ -46,6 +46,7 @@ La suite de navegador solo requiere `firefox`, `node` y `python3` (biblioteca es
 codice/
 ├── index.html                 shell de la app (CSP estricta, sin inline)
 ├── runner.html                iframe aislado de ejecución (Brython + Web Worker)
+├── 404.html                   página propia de error (sin scripts, identidad de Códice)
 ├── .nojekyll                  evita el procesamiento Jekyll en GitHub Pages
 ├── .github/workflows/ci.yml   CI: pruebas estáticas, navegador y contraste
 ├── serve.sh                   servidor HTTP local

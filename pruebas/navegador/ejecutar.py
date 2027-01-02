@@ -20,13 +20,14 @@ import subprocess
 import sys
 import time
 import traceback
+import urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from marioneta import Cliente, ErrorMarioneta  # noqa: E402
-from servidor import ServidorPruebas  # noqa: E402
+from servidor import Servidor404, ServidorPruebas  # noqa: E402
 
 PRUEBAS = []
 
@@ -1335,6 +1336,155 @@ def prueba_entorno_aislado(ctx):
     ctx.check(ctx.js("return document.title") != "hackeado", "el título no debe cambiar")
     ctx.check(ctx.js("return !window.__hackeado"), "sin efectos en el padre")
     ctx.igual(ctx.js("return document.cookie"), "")
+
+
+@prueba("404 propia: HTTP 404, sin scripts, recursos locales, enlaces y móvil")
+def prueba_404(ctx):
+    servidor = Servidor404(RAIZ)
+    base = servidor.iniciar() + "/codice/"
+    try:
+        ctx.c.ventana(1280, 806)
+        ctx.c.navegar(base + "no-existe-x")
+        ctx.wait_js("document.readyState === 'complete' && document.title === 'Página no encontrada — DatherX Códice'")
+        info = ctx.js("""
+          return {
+            titulo: document.title,
+            lang: document.documentElement.lang,
+            h1: document.querySelectorAll('h1').length,
+            textoH1: (document.querySelector('h1') || {}).textContent || '',
+            main: !!document.querySelector('main#contenido'),
+            robots: (document.querySelector('meta[name="robots"]') || {}).content || '',
+            icono: (document.querySelector('.error-404-icono') || {}).naturalWidth || 0,
+            imgsOk: Array.from(document.images).length > 0 && Array.from(document.images).every(i => i.complete && i.naturalWidth > 0),
+            scripts: document.scripts.length,
+            desborde: getComputedStyle(document.body).overflowY,
+            fondo: getComputedStyle(document.body).backgroundImage,
+            fuente: getComputedStyle(document.querySelector('h1')).fontFamily,
+            enlaces: Array.from(document.querySelectorAll('.error-404-ecosistema a')).map(a => a.getAttribute('href')),
+            portada: !!document.querySelector('a.btn[href="/codice/"]'),
+            laboratorios: !!document.querySelector('a.btn[href="https://datherx.github.io/datherx/academia/laboratorios.html"]'),
+            scrollW: document.documentElement.scrollWidth,
+            innerW: window.innerWidth,
+            externas: performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(location.origin))
+          };
+        """)
+        ctx.igual(info["titulo"], "Página no encontrada — DatherX Códice")
+        ctx.igual(info["lang"], "es-MX")
+        ctx.igual(info["h1"], 1)
+        ctx.check("no existe" in info["textoH1"].lower(), f"h1 inesperado: {info['textoH1']}")
+        ctx.check(info["main"], "falta main#contenido")
+        ctx.check("noindex" in info["robots"], f"robots inesperado: {info['robots']}")
+        ctx.check(info["icono"] > 0 and info["imgsOk"], "el isotipo de la 404 no cargó")
+        ctx.igual(info["scripts"], 0, "la 404 no debe cargar scripts")
+        ctx.igual(info["desborde"], "auto", "la página 404 debe poder desplazarse")
+        ctx.check("radial-gradient" in info["fondo"], "la hoja codice.css no se aplicó a la 404")
+        ctx.check("Space Grotesk" in info["fuente"], f"fuente inesperada en la 404: {info['fuente']}")
+        ctx.check(info["portada"] and info["laboratorios"], "faltan los botones a Códice o a Laboratorios de Academia")
+        ctx.igual(sorted(info["enlaces"]), sorted([
+            "https://datherx.github.io/",
+            "https://datherx.github.io/datherx/",
+            "https://datherx.github.io/datherx/academia/",
+            "https://datherx.github.io/monarca/",
+        ]))
+        ctx.igual(info["externas"], [], "recursos externos en la 404")
+        ctx.check(info["scrollW"] <= info["innerW"] + 1, "desborde horizontal en la 404 de escritorio")
+        registro = servidor.rutas()
+        ctx.check(
+            any(p.startswith("/codice/no-existe-x") and c == 404 for _, p, c in registro),
+            "la ruta inexistente debe responder HTTP 404",
+        )
+        fallos = [r for r in registro if r[2] >= 400 and "no-existe" not in r[1]]
+        ctx.igual(fallos, [], "recursos con error en la 404")
+        ctx.check(
+            any(p.startswith("/codice/css/codice.css") and c == 200 for _, p, c in registro),
+            "la hoja de estilos local no se solicitó",
+        )
+        ctx.check(
+            any(p.startswith("/codice/assets/isotipo.svg") and c == 200 for _, p, c in registro),
+            "el isotipo local no se solicitó",
+        )
+        ctx.captura("09-404-1440.png")
+
+        # 404.html directo: GitHub Pages lo sirve con HTTP 200.
+        with urllib.request.urlopen(base + "404.html", timeout=5) as r:
+            ctx.igual(r.status, 200, "404.html directo debe responder HTTP 200")
+            ctx.check("Página no encontrada — DatherX Códice" in r.read().decode("utf-8"), "contenido 404 directo inesperado")
+
+        # Ruta anidada con consulta y ancla: las rutas absolutas /codice/ siguen resolviendo.
+        servidor.limpiar_registro()
+        ctx.c.navegar(base + "no/existe/mas?origen=1#detalle")
+        ctx.wait_js("document.readyState === 'complete' && document.title === 'Página no encontrada — DatherX Códice'")
+        anidada = ctx.js("""
+          return {
+            ruta: location.pathname,
+            query: location.search,
+            hash: location.hash,
+            icono: (document.querySelector('.error-404-icono') || {}).naturalWidth || 0,
+            fondo: getComputedStyle(document.body).backgroundImage,
+            fuente: getComputedStyle(document.querySelector('h1')).fontFamily,
+            externas: performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(location.origin)),
+            scrollW: document.documentElement.scrollWidth,
+            innerW: window.innerWidth
+          };
+        """)
+        ctx.igual(anidada["ruta"], "/codice/no/existe/mas")
+        ctx.igual(anidada["query"], "?origen=1")
+        ctx.igual(anidada["hash"], "#detalle")
+        ctx.check(anidada["icono"] > 0, "el isotipo no carga en una ruta anidada")
+        ctx.check(
+            "radial-gradient" in anidada["fondo"] and "Space Grotesk" in anidada["fuente"],
+            "CSS o tipografías no cargan en una ruta anidada",
+        )
+        ctx.igual(anidada["externas"], [], "recursos externos en ruta anidada")
+        ctx.check(anidada["scrollW"] <= anidada["innerW"] + 1, "desborde horizontal en ruta anidada")
+        ctx.check(
+            any(p.startswith("/codice/no/existe/mas") and c == 404 for _, p, c in servidor.rutas()),
+            "la ruta anidada debe responder HTTP 404",
+        )
+        fallos = [r for r in servidor.rutas() if r[2] >= 400 and "/no/existe/mas" not in r[1]]
+        ctx.igual(fallos, [], "recursos con error en ruta anidada")
+
+        # Móvil 500 px y 320 px en marco: sin desborde y objetivos táctiles ≥44 px.
+        ctx.c.ventana(500, 930)
+        ctx.c.navegar(base + "no-existe-x")
+        ctx.wait_js("document.readyState === 'complete'")
+        ctx.check(
+            ctx.js("return document.documentElement.scrollWidth <= window.innerWidth + 1"),
+            "desborde horizontal en la 404 a 500 px",
+        )
+        ctx.captura("10-404-500.png")
+        minimos = ctx.js("""
+          const malos = [];
+          document.querySelectorAll('a[href], button').forEach(function (el) {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44)) {
+              malos.push((el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30));
+            }
+          });
+          return malos;
+        """)
+        ctx.igual(minimos, [], "objetivos táctiles menores de 44 px en la 404")
+        marco = ctx.js_async("""
+          const done = arguments[arguments.length - 1];
+          const previo = document.getElementById('__marco_404');
+          if (previo) previo.remove();
+          const f = document.createElement('iframe');
+          f.id = '__marco_404';
+          f.style.cssText = 'width:320px;height:800px;border:0;position:absolute;left:-9999px;top:0';
+          f.src = arguments[0];
+          f.onload = function () {
+            try {
+              const d = f.contentDocument;
+              const w = Math.max(d.documentElement.scrollWidth, d.body ? d.body.scrollWidth : 0);
+              done({ w: w, c: f.clientWidth, ok: w <= f.clientWidth + 1 });
+            } catch (e) { done({ error: String(e) }); }
+          };
+          document.body.appendChild(f);
+        """, base + "no-existe-x")
+        ctx.check(not marco.get("error") and marco.get("ok"), f"desborde horizontal en la 404 a 320 px: {marco}")
+    finally:
+        servidor.cerrar()
+        ctx.c.ventana(1280, 806)
 
 
 # ---------------------------------------------------------------------------

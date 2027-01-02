@@ -66,6 +66,50 @@ test('index.html: CSP estricta, sin estilos ni scripts inline y recursos locales
   });
 });
 
+test('404.html: página propia sin scripts, CSP sin red y recursos locales', () => {
+  const html = leer('404.html');
+  assert.ok(html.startsWith('<!DOCTYPE html>'));
+  assert.ok(html.includes('<html lang="es-MX" class="pagina-error">'));
+  assert.ok(html.includes('<title>Página no encontrada — DatherX Códice</title>'));
+  assert.ok(html.includes('<meta name="robots" content="noindex">'));
+  assert.ok(!/rel="canonical"/.test(html), 'la 404 no debe declarar canonical');
+  assert.ok(html.includes(
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; img-src \'self\'; ' +
+    'font-src \'self\'; style-src \'self\'; script-src \'none\'; connect-src \'none\'; ' +
+    'object-src \'none\'; base-uri \'none\'; form-action \'none\';">'
+  ), 'la 404 debe declarar su CSP sin scripts ni red');
+  assert.ok(!/<script/i.test(html), 'la 404 no debe cargar scripts');
+  assert.ok(!/<style[\s>]/i.test(html), 'no debe haber <style> inline');
+  assert.ok(!/\sstyle\s*=/i.test(html), 'no debe haber atributos style inline');
+  assert.ok(!/\son[a-z]+\s*=/i.test(html), 'sin manejadores inline');
+  assert.ok(!html.includes('javascript:'));
+  assert.ok(!html.includes('http://'));
+  assert.ok(!html.includes('target="_blank"'));
+  assert.ok(html.includes('id="contenido"') && html.includes('aria-labelledby="error-titulo"'));
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'la 404 debe tener un solo h1');
+  assert.ok(html.includes('Laboratorio de DatherX Academia'));
+  assert.ok(html.includes('href="/codice/"'));
+  assert.ok(html.includes('href="https://datherx.github.io/datherx/academia/laboratorios.html"'));
+  assert.ok(html.includes('href="https://datherx.github.io/datherx/academia/"'));
+  assert.ok(html.includes('href="https://datherx.github.io/datherx/"'));
+  assert.ok(html.includes('href="https://datherx.github.io/"'));
+  assert.ok(html.includes('href="https://datherx.github.io/monarca/"'));
+
+  const locales = [...html.matchAll(/(?:src|href)="(\/codice\/[^"#]*)"/g)].map((m) => m[1]);
+  assert.ok(locales.includes('/codice/assets/isotipo.svg'));
+  assert.ok(locales.includes('/codice/css/codice.css'));
+  locales.forEach((u) => {
+    assert.ok(fs.existsSync(ruta(u.slice('/codice/'.length))), 'recurso local inexistente en 404: ' + u);
+  });
+  const externos = [...html.matchAll(/href="(https:\/\/[^"]+)"/g)].map((m) => m[1]);
+  externos.forEach((u) => {
+    assert.ok(u.startsWith('https://datherx.github.io/'), 'enlace externo no permitido: ' + u);
+  });
+  const css = leer('css/codice.css');
+  assert.ok(css.includes('html.pagina-error') && css.includes('.error-404-codigo'));
+  assert.ok(css.includes('body.pagina-error'));
+});
+
 test('JS de la app: sin red, sin HTML dinámico y sin APIs prohibidas', () => {
   const prohibidos = [
     /\beval\s*\(/,
@@ -210,4 +254,6 @@ test('documentación F1 presente y coherente con lo implementado', () => {
   assert.ok(pruebas.includes('node --test'));
   assert.ok(pruebas.includes('pruebas/navegador/ejecutar.py'));
   assert.ok(pruebas.includes('pruebas/soluciones/soluciones.js'));
+  assert.ok(pruebas.includes('404.html') && pruebas.includes('404 propia'));
+  assert.ok(arq.includes('404.html'));
 });
